@@ -2,8 +2,11 @@
  * Sidans entry. Håll den här vägen lätt (A4, NFK-02): inga tunga bibliotek utöver
  * OpenLayers-kärnan och proj4 — Origo hämtas först när användaren öppnar verktygen (ADR-15).
  *
- * Ordning: karta först (LCP), sedan badplatsernas grunddata (statisk, 2 kB gzip), sedan
- * status från edge (IK-02). Väder hämtas först när en badplats öppnas (FK-18).
+ * Ordning: karta först (LCP), sedan grunddatan för badplatser och parker (statiska filer), sedan
+ * badvattenstatus från edge (IK-02). Väder hämtas först när en plats öppnas (FK-18).
+ *
+ * Badplatser och parker delar en panel med två flikar och ett gemensamt urval (ADR-21): ett
+ * klick på kartan väljer exakt en sak — en badplats, en park eller ingenting.
  */
 import 'ol/ol.css';
 import './style.css';
@@ -14,19 +17,23 @@ import { createPanel } from './bad/panel.ts';
 import { IS_DEV, LM_ENABLED } from './config/site.ts';
 import { initI18n, t } from './i18n/index.ts';
 import { createMap } from './map/createMap.ts';
+import { createPicker, type PickMapLike, type Selection } from './map/picker.ts';
 import { createPlatsmarkor } from './map/platsmarkor.ts';
+import { createParkLayer, placeParks } from './park/layer.ts';
+import type { ParkPlacement } from './park/layerCore.ts';
+import { loadParker } from './park/model.ts';
+import { createParkPanel } from './park/panel.ts';
 import { createSok } from './sok/panel.ts';
 import { fillFooterFacts, placeFooter } from './ui/chrome.ts';
 import { showDevBanner, showMapStatus } from './ui/notices.ts';
-import { createPanelCollapse } from './ui/panelCollapse.ts';
-import { createSheet } from './ui/sheet.ts';
+import { createPanelTabs } from './ui/panelTabs.ts';
 import { initSidor } from './ui/sidor.ts';
 import { createToolsController } from './ui/toolsToggle.ts';
 
 initI18n();
 fillFooterFacts();
 placeFooter(document.getElementById('panel-body'));
-// Om projektet, Källor och licenser, Integritet — texterna hämtas först vid klick (ADR-15).
+// Om projektet, Källor och licenser, Integritet — texterna hämtas först vid klick (ADR-19).
 initSidor();
 
 const target = document.getElementById('map');
@@ -77,88 +84,140 @@ if (sokHost) {
   });
 }
 
-// ── Badplatser (Kärnfunktion B) ───────────────────────────────────────────────
+// ── Badplatser och parker (Kärnfunktion B och A) ──────────────────────────────
 const panelEl = document.getElementById('panel');
-const handleEl = document.getElementById('panel-handle');
-if (panelEl && handleEl instanceof HTMLButtonElement) {
-  handleEl.dataset['labelExpand'] = t('panel.handleExpand');
-  handleEl.dataset['labelCollapse'] = t('panel.handleCollapse');
-  const sheet = createSheet(panelEl, handleEl);
-  createPanelCollapse(panelEl, () => app.map.updateSize());
-
-  const badLayer = createBadLayer(app.map);
-  let data: BadData | null = null;
-  let selectedId: string | null = null;
-
-  const panel = createPanel(panelEl, {
-    onSelect: (id) => select(id, true),
-    onHover: (id) => setHover(id),
+if (panelEl) {
+  const panel = createPanelTabs({
+    panel: panelEl,
+    handle: document.getElementById('panel-handle') as HTMLButtonElement | null,
+    closeButton: document.getElementById('panel-close') as HTMLButtonElement | null,
+    // Desktop: kartan krymper eller växer när panelen öppnas och stängs.
+    onLayout: () => tools.refresh(),
   });
 
-  /**
-   * Hur mycket av kartan sheeten täcker efter valet (mobil): peek öppnas till half, annars gäller
-   * nuvarande läge. Kartan slutar redan ovanför peek-höjden (panel.css), så bara överskottet räknas.
-   */
-  const sheetInset = (): number => {
-    if (sheet.isDesktop()) return 0;
-    const layoutH = panelEl.parentElement?.clientHeight ?? 0;
-    const mapH = target.clientHeight;
-    const sheetH = layoutH * (sheet.get() === 'full' ? 0.92 : 0.56);
-    return Math.max(0, Math.round(sheetH - (layoutH - mapH)));
-  };
+  // Parkerna läggs till först och ritas under badplatserna (zIndex 19 mot 20).
+  const parkLayer = createParkLayer(app.map);
+  const badLayer = createBadLayer(app.map);
+  // Ett klick ger ett urval. Badplatserna ligger överst och frågas först (ADR-21).
+  const picker = createPicker(app.map as unknown as PickMapLike, [
+    { kind: 'bad', layer: badLayer.layer, hitTolerance: 12 },
+    { kind: 'park', layer: parkLayer.markers, hitTolerance: 12 },
+  ]);
 
-  function setHover(id: string | null): void {
-    badLayer.setHover(id);
-    tools.setHover(id);
+  let badData: BadData | null = null;
+  let parkPlacements: ParkPlacement[] = [];
+  let selection: Selection | null = null;
+  /** Läser urvalet som det är *nu* — inne i asynkrona flöden ser TypeScript inte select():s ändringar. */
+  const currentSelection = (): Selection | null => selection;
+
+  const badPanel = createPanel(panelEl, {
+    onSelect: (id) => select(id ? { kind: 'bad', id } : null),
+    onHover: (id) => setHover(id ? { kind: 'bad', id } : null),
+  });
+  const parkPanel = createParkPanel(panelEl, {
+    onSelect: (id) => select(id ? { kind: 'park', id } : null),
+    onHover: (id) => setHover(id ? { kind: 'park', id } : null),
+  });
+
+  function setHover(next: Selection | null): void {
+    badLayer.setHover(next?.kind === 'bad' ? next.id : null);
+    parkLayer.setHover(next?.kind === 'park' ? next.id : null);
+    tools.setHover(next);
   }
 
-  function select(id: string | null, fromList: boolean): void {
-    selectedId = id;
-    badLayer.setSelected(id);
-    tools.setSelected(id);
-    panel.setSelected(id);
-    const xy = id ? badLayer.getCoordinates(id) : undefined;
-    if (xy) {
-      // Zooma till LM-nivå 11 (~10 m/px) i den karta som är aktiv.
-      tools.zoomTo(xy, 11, sheetInset());
-      if (!fromList) sheet.reveal();
-    } else if (!fromList && !sheet.isDesktop()) {
-      // Klick på tom karta på mobil: ge kartan plats igen.
-      sheet.set('peek');
+  /** Ett urval åt gången, i båda kartorna och båda listorna. */
+  function select(next: Selection | null): void {
+    selection = next;
+    const bad = next?.kind === 'bad' ? next.id : null;
+    const park = next?.kind === 'park' ? next.id : null;
+    badLayer.setSelected(bad);
+    parkLayer.setSelected(park);
+    tools.setSelected(next);
+    badPanel.setSelected(bad);
+    parkPanel.setSelected(park);
+    if (!next) return;
+
+    // Det valda ska synas i panelen — öppna den på rätt flik om den är stängd eller visar en annan.
+    if (!panel.isOpen() || panel.current() !== next.kind) panel.open(next.kind);
+    // På mobil täcker panelen kartans nederkant; centrera i den del som syns.
+    const inset = panel.bottomInset(target!.clientHeight);
+    if (next.kind === 'bad') {
+      const xy = badLayer.getCoordinates(next.id);
+      // LM-nivå 11 (~10 m/px) — badplatsen och dess närmaste omgivning.
+      if (xy) tools.zoomTo(xy, 11, inset);
+    } else {
+      // En park passas in efter sin egen yta, oavsett om den är 0,5 eller 50 hektar.
+      const extent = parkLayer.getExtent(next.id);
+      if (extent) tools.fitTo(extent, inset);
     }
   }
 
-  badLayer.onSelect((id) => select(id, false));
-  badLayer.onHover((id) => panel.setHover(id));
-  tools.onMapSelect((id) => select(id, false));
-  tools.onMapHover((id) => panel.setHover(id));
+  picker.onSelect(select);
+  picker.onHover((s) => {
+    badPanel.setHover(s?.kind === 'bad' ? s.id : null);
+    parkPanel.setHover(s?.kind === 'park' ? s.id : null);
+  });
+  tools.onMapSelect(select);
+  tools.onMapHover((s) => {
+    badPanel.setHover(s?.kind === 'bad' ? s.id : null);
+    parkPanel.setHover(s?.kind === 'park' ? s.id : null);
+  });
 
-  // Verktygsläget får samma badplatser och samma markering som vår karta.
+  // Verktygsläget får samma badplatser, parker och markering som vår karta.
   tools.onReady((handle) => {
-    if (data) handle.setSites(toXY(data.sites));
-    handle.setSelected(selectedId);
+    if (badData) handle.setSites(toXY(badData.sites));
+    handle.setParks(parkPlacements);
+    handle.setSelected(selection);
   });
 
-  // Escape stänger detaljvyn (UX-03).
-  panelEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && selectedId) select(null, true);
+  // Escape (UX-03): stäng först en öppen detaljvy, sedan panelen. Lyssnar på hela dokumentet —
+  // den som just klickat på en symbol har fokus på kartan, inte i panelen. Sökrutan använder
+  // Escape för att tömma fältet och dialogerna för att stänga sig; dem lämnar vi i fred.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || !panel.isOpen()) return;
+    const from = e.target instanceof Element ? e.target : null;
+    if (from?.closest('#sok-host, dialog[open]')) return;
+    if (selection && selection.kind === panel.current()) select(null);
+    else panel.close();
   });
+
+  const setCount = (id: string, n: number): void => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = String(n);
+  };
 
   void (async () => {
     try {
       const collection = await loadBadplatser();
       const render = (next: BadData): void => {
-        data = next;
+        badData = next;
         badLayer.setSites(next.sites);
         tools.setSites(toXY(next.sites));
-        panel.render(next);
+        badPanel.render(next);
+        setCount('rail-bad-count', next.sites.length);
       };
       render(merge(collection, null));
       // Status i ett andra steg: listan syns direkt, statusen fylls på (A4).
       render(merge(collection, await loadStatus()));
-      if (selectedId) select(selectedId, true);
+      // Är en badplats redan öppen: fyll på dess detaljvy med statusen — utan att zooma om.
+      const open = currentSelection();
+      if (open?.kind === 'bad') badPanel.setSelected(open.id);
     } catch {
       showMapStatus(t('bad.status.unavailable'));
+    }
+  })();
+
+  void (async () => {
+    try {
+      const data = await loadParker();
+      parkPlacements = placeParks(data.parks);
+      parkLayer.setParks(parkPlacements);
+      tools.setParks(parkPlacements);
+      parkPanel.render(data);
+      setCount('rail-park-count', data.parks.length);
+    } catch {
+      // NFK-25: badplatserna och kartan fungerar utan parkerna — säg det i fliken, inte som larm.
+      parkPanel.showError();
     }
   })();
 }

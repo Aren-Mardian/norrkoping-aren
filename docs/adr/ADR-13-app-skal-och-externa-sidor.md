@@ -1,6 +1,9 @@
 # ADR-13 — App-skal utan dokumentscroll; Om/Källor/Integritet på arenm.se
 
 **Status:** Beslutad 2026-09-20. Rör UX-01–UX-03, JK-01, JK-04, NFK-21, NFK-32.
+**Delvis ersatt:** sidorna Om, Källor och Integritet av [ADR-19](ADR-19-informationssidor-i-appen.md);
+panelens utformning (bottom sheet med peek-läge, infällning på desktop) av
+[ADR-21](ADR-21-parker-och-panel-med-flikar.md). App-skalet utan dokumentscroll gäller oförändrat.
 
 ## Kontext
 

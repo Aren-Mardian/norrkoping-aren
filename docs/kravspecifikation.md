@@ -5,8 +5,8 @@
 | Fält | Värde |
 |---|---|
 | Dokument-ID | KRAV-NKPG-001 |
-| Version | 1.0 |
-| Status | Utkast för granskning |
+| Version | 1.1 |
+| Status | Levande dokument — avsteg antecknas vid kravet, beslut i ADR-09–21 |
 | Datum | 2026-09-15 |
 | Författare | Aren Mardian (systemvetare, GIS/fullstack) |
 | Projektägare | Aren Mardian |
@@ -21,6 +21,7 @@
 |---|---|---|---|
 | 0.1 | 2026-09-15 | Första utkast, kravinsamling | AM |
 | 1.0 | 2026-09-15 | Komplett kravbild, arkitektur, juridisk analys, testplan | AM |
+| 1.1 | 2026-10-18 | Mätningen i verktygsläget går genom egen testad kod (ADR-20, M5 uppfyllt). Kärnfunktion A realiserad som Topp 10 parker; panel med flikar, stängd från början (ADR-21). Bilaga A kompletterad med ADR-09–21, Bilaga C med faktiska lager. Noter vid FK-08–13, FK-23/24, NFK-12, TK-03, UX-02/03, DK-05 och M5 | AM |
 
 ### Kravnotation
 
@@ -109,7 +110,7 @@ Dokumentet skrivs för tre läsare samtidigt: utvecklaren själv (som implementa
 | M2 | Mätbar kvalitet | Lighthouse mobil, alla fyra kategorier | ≥ 95 |
 | M3 | Tillgänglighet | WCAG 2.2 nivå AA, automatiskt + manuellt test | 0 kritiska axe-fel, manuell tangentbords- och skärmläsargenomgång godkänd |
 | M4 | Löpande kostnad | SEK/månad utöver befintlig domän | 0 |
-| M5 | Geodetisk korrekthet | Avvikelse i mätverktyg mot kontrollsträcka | ≤ 0,5 % och ≤ 1 m per 1 000 m |
+| M5 | Geodetisk korrekthet | Avvikelse i mätverktyg mot kontrollsträcka | ≤ 0,5 % och ≤ 1 m per 1 000 m *(uppfyllt 2026-10-18: 999,66 m, ADR-20. Före dess mätte Origo på en sfär, −3,56 m per km öst–väst)* |
 | M6 | Datafärskhet | Badvattenstatus | Max 24 h gammal vid visning, ålder alltid utskriven |
 | M7 | Juridisk efterlevnad | Villkorsgenomgång per datakälla | 100 % av visade lager har dokumenterad licens och attribution |
 | M8 | Kompetenssignal | Extern granskning | Projektet kan förklaras i detalj på 10 minuter i en teknisk intervju |
@@ -129,7 +130,7 @@ Dokumentet skrivs för tre läsare samtidigt: utvecklaren själv (som implementa
 
 - Publik webbplats, responsiv, under `arenm.se/projekt/norrkoping`.
 - Snabb landningsvy med karta över Norrköpings kommun och kuraterat innehåll.
-- **Kärnfunktion A:** Topp 10 mest sevärda/besökta platser i kommunen.
+- **Kärnfunktion A:** Topp 10 mest sevärda/besökta platser i kommunen. *(2026-10-18, ADR-21: realiserad som **Topp 10 parker**, rankade på öppna data. Sevärdheter i bredare mening — med bilder och redaktionellt underlag — återstår.)*
 - **Kärnfunktion B:** Topp 3 badplatser, rankade på renhet och kvalitet, samt samtliga övriga badplatser i kommunen med aktuell status.
 - **Kärnfunktion C:** Origo-baserat verktygsläge för mätning, ritning, koordinatavläsning, utskrift och lagerhantering.
 - Bakgrundskartor från Lantmäteriet (topografisk webbkarta, ortofoto) samt fallback-bakgrund.
@@ -336,6 +337,8 @@ Se [Bilaga B](#bilaga-b--geodetiska-parametrar) för beräknade värden och fela
 
 ### 6.2 Datamodell — sevärdhet (POI)
 
+> **Parker (ADR-21):** Topp 10 parker lagras i `data/park/parker.geojson`, byggd av `tools/parker_osm.py`. Modellen är en delmängd av den nedan: `rank`, `name` (enbart svenska sedan ADR-15), `center`, `areaM2`, `facilities`, `transit`, `wikipedia` (utdrag + licens), `score`/`scoreParts` som motivering (FK-12) och `provenance` med `positionAccuracyM` och `reviewDue`. Geometrin är parkens yta (Polygon/MultiPolygon), inte en punkt. Rankningens metod ligger i filens `method`.
+
 Kanonisk lagring: `data/poi/top10.geojson`, `EPSG:4326`, RFC 7946.
 
 ```jsonc
@@ -459,7 +462,7 @@ Dynamiskt statusobjekt (normaliserat av edge-funktionen):
 *Acceptanskriterium:* Badvattenstatus äldre än 24 h märks "uppdaterad för X timmar sedan"; äldre än 7 dygn märks visuellt som inaktuell.
 
 <a id="dk-05"></a>
-**DK-05 (M) — Transparent rankningsmetodik.** Rankningen av Topp 10 och Topp 3 ska vara reproducerbar från publicerade kriterier.
+**DK-05 (M) — Transparent rankningsmetodik.** Rankningen av Topp 10 och Topp 3 ska vara reproducerbar från publicerade kriterier. *(Topp 10 parker 2026-10-18, ADR-21: vikter, kategorier, kandidater, uteslutna och de närmast utanför står i filen och visas under "Så räknas rankningen" i fliken Parker — ingen separat `/metod`-sida, i linje med ensidesarkitekturen. Varje park har delbetyg som motivering.)*
 *Acceptanskriterium:* Sidan `/metod` beskriver viktade kriterier och varje objekt har ifyllt `rationale` samt minst ett `evidence`-objekt med publicerbar källa.
 
 **Föreslagen viktning för Topp 10** (justeras av dig, men ska vara publicerad):
@@ -530,27 +533,27 @@ Dynamiskt statusobjekt (normaliserat av edge-funktionen):
 ### 7.2 Kärnfunktion A — Topp 10
 
 <a id="fk-08"></a>
-**FK-08 (M) — Topp 10 på kartan.** De tio platserna visas som numrerade, tydligt urskiljbara symboler.
+**FK-08 (M) — Topp 10 på kartan.** De tio platserna visas som numrerade, tydligt urskiljbara symboler. *(Uppfyllt för parker, ADR-21: numrerade gröna fyrkanter, dekluttrade så att de inte kolliderar vid startzoom.)*
 *Acceptanskriterium:* Symbolerna är läsbara på mobil (minst 44×44 px träffyta), kolliderar inte vid startzoom, och numret motsvarar `rank`.
 
 <a id="fk-09"></a>
-**FK-09 (M) — Synkroniserad lista och karta.** En lista visar samma tio platser i rangordning; hovring/fokus i listan markerar objektet på kartan och tvärtom.
+**FK-09 (M) — Synkroniserad lista och karta.** En lista visar samma tio platser i rangordning; hovring/fokus i listan markerar objektet på kartan och tvärtom. *(Uppfyllt för parker, ADR-21: gemensamt urval i `map/picker.ts`; hovring och fokus i listan markerar på kartan och tvärtom.)*
 *Acceptanskriterium:* Markering sker inom 100 ms; markering fungerar med enbart tangentbord.
 
 <a id="fk-10"></a>
-**FK-10 (M) — Detaljvy.** Klick på en plats öppnar en panel med namn, bild, sammanfattning, motivering, praktisk information (avgift, öppettider, tillgänglighet, kollektivtrafik) och källor.
+**FK-10 (M) — Detaljvy.** Klick på en plats öppnar en panel med namn, bild, sammanfattning, motivering, praktisk information (avgift, öppettider, tillgänglighet, kollektivtrafik) och källor. *(Delvis, ADR-21: namn, Wikipedia-sammanfattning, motivering, utbud, kollektivtrafik, väder och källor. **Bild saknas** — kräver granskning av rättigheter och identifierbara personer (JK-06). Avgift och öppettider finns inte i OSM för parkerna.)*
 *Acceptanskriterium:* Panelen är en bottom sheet på < 768 px och en sidopanel på ≥ 768 px, går att stänga med Escape och flyttar fokus korrekt.
 
 <a id="fk-11"></a>
-**FK-11 (M) — Djuplänk per plats.** Varje plats har en delbar URL.
+**FK-11 (M) — Djuplänk per plats.** Varje plats har en delbar URL. *(Ej uppfyllt. Sajten är en sida (ADR-15); en djuplänk behöver formen `#park/<slug>` i stället för en egen adress.)*
 *Acceptanskriterium:* `…/norrkoping/plats/industrilandskapet` öppnar kartan zoomad till platsen med panelen öppen, även vid kall laddning. URL:en har unik `<title>` och Open Graph-bild.
 
 <a id="fk-12"></a>
-**FK-12 (M) — Motivering och belägg visas.** Varje plats visar varför den rankats som den gjort.
+**FK-12 (M) — Motivering och belägg visas.** Varje plats visar varför den rankats som den gjort. *(Uppfyllt för parker, ADR-21: fyra delbetyg med värde och stapel, Wikipedia-utdrag med länk och licens. Inget Google-härlett.)*
 *Acceptanskriterium:* `rationale` och minst ett `evidence`-objekt renderas i detaljvyn med klickbar källa. Inget Google-härlett innehåll förekommer ([JK-05](#jk-05)).
 
 <a id="fk-13"></a>
-**FK-13 (S) — Temafilter.** Användaren kan filtrera på tema (familj, gratis, inomhus/regnväder, natur, kultur).
+**FK-13 (S) — Temafilter.** Användaren kan filtrera på tema (familj, gratis, inomhus/regnväder, natur, kultur). *(Ej påbörjat.)*
 *Acceptanskriterium:* Filter uppdaterar både karta och lista utan sidladdning och återspeglas i URL:en.
 
 <a id="fk-14"></a>
@@ -594,11 +597,11 @@ Dynamiskt statusobjekt (normaliserat av edge-funktionen):
 *Acceptanskriterium:* `/projekt/norrkoping/verktyg` laddar Origo-chunken; inget Origo-bundlat script laddas på landningsvyn ([TK-05](#tk-05)).
 
 <a id="fk-23"></a>
-**FK-23 (M) — Längdmätning.** Användaren kan mäta sträcka längs en bruten linje.
+**FK-23 (M) — Längdmätning.** Användaren kan mäta sträcka längs en bruten linje. *(2026-10-18, ADR-20: planärt i SWEREF 99 TM med `shared/geo/planar.ts` via en patch i Origo — 1 000 m mäts som 999,66 m.)*
 *Acceptanskriterium:* Resultat i meter/kilometer med rätt antal värdesiffror; avvikelse ≤ 0,5 % mot kontrollsträcka enligt [TK-03](#tk-03); delsträckor visas.
 
 <a id="fk-24"></a>
-**FK-24 (M) — Areamätning.** Användaren kan mäta area på polygon.
+**FK-24 (M) — Areamätning.** Användaren kan mäta area på polygon. *(2026-10-18, ADR-20: planärt i SWEREF 99 TM, −0,07 % mot PROJ:s geodetiska referens för en kontrollpolygon på 1 km².)*
 *Acceptanskriterium:* Resultat i m²/hektar/km²; avvikelse ≤ 1 % mot kontrollpolygon; areaberäkning sker inte i Web Mercator.
 
 <a id="fk-25"></a>
@@ -741,7 +744,7 @@ Dynamiskt statusobjekt (normaliserat av edge-funktionen):
 ### 8.3 Geodetisk korrekthet
 
 <a id="nfk-12"></a>
-**NFK-12 (M) — Mätning sker aldrig planärt i Web Mercator.**
+**NFK-12 (M) — Mätning sker aldrig planärt i Web Mercator.** *(Sedan ADR-20 är mätkoden som testas också den som körs: Origo frågar `shared/geo/planar.ts`, som bara svarar för vitlistade projektioner.)*
 *Acceptanskriterium:* Kodgranskning visar att alla längd- och areaberäkningar antingen sker i EPSG:3006 eller med geodetisk beräkning på ellipsoiden. Automatiskt test enligt [TK-03](#tk-03).
 
 *Bakgrund:* I Norrköpings latitud (≈ 58,59° N) är Web Mercators skalfaktor ungefär 1,92. En sträcka på 1 000 m mäts till cirka **1 914 m** om beräkningen görs planärt i EPSG:3857; för area blir felet cirka **+268 %**. Samma sträcka i EPSG:3006 ger 999,66 m, alltså 0,03 % avvikelse.
@@ -887,11 +890,11 @@ Dynamiskt statusobjekt (normaliserat av edge-funktionen):
 *Acceptanskriterium:* Kartcontainern upptar ≥ 50 % av vyporten på mobil ovanför vikningen och har reserverad höjd (ingen layoutförskjutning).
 
 <a id="ux-02"></a>
-**UX-02 (M) — Enhandsdrift på mobil.** Alla primära kontroller är nåbara i skärmens nedre tredjedel.
+**UX-02 (M) — Enhandsdrift på mobil.** Alla primära kontroller är nåbara i skärmens nedre tredjedel. *(2026-10-18, ADR-21: flikraden som öppnar panelen ligger nere till höger, ovanför återställ vy och zoom.)*
 *Acceptanskriterium:* Zoom, "min position", bakgrundsväxlare och panelhandtag ligger inom tummens räckvidd på en 6,1-tumsskärm.
 
 <a id="ux-03"></a>
-**UX-03 (M) — Bottom sheet på mobil, sidopanel på desktop.**
+**UX-03 (M) — Bottom sheet på mobil, sidopanel på desktop.** *(Ändrat 2026-10-18, ADR-21: panelen har flikarna Badplatser och Parker och är stängd från början. Lägena är stängd/halv/hel; peek-läget utgick.)*
 *Acceptanskriterium:* Panelen har tre lägen (dold/halv/full), kan dras, stängs med Escape, och fokushantering följer WAI-ARIA dialogmönster.
 
 <a id="ux-04"></a>
@@ -999,7 +1002,7 @@ Dynamiskt statusobjekt (normaliserat av edge-funktionen):
 *Acceptanskriterium:* Kända kontrollpunkter transformeras mellan EPSG:4326 och 3006 med avvikelse ≤ 0,01 m mot referensvärden i [Bilaga B](#bilaga-b--geodetiska-parametrar). *(3010 utgick 2026-09-23, ADR-18 — de nio testerna för det systemet är borttagna.)*
 
 <a id="tk-03"></a>
-**TK-03 (M) — Mätkontroll mot känd sträcka.**
+**TK-03 (M) — Mätkontroll mot känd sträcka.** *(Före 2026-10-18 testade TK-03 kod som ingen del av appen använde. Nu prövar `src/origo/measureHook.test.ts` kroken som Origo mäter genom, och att den incheckade bundlen är byggd med patchen — ADR-20.)*
 *Acceptanskriterium:* Testet mäter en definierad sträcka på 1 000,000 m (geodetiskt) och kräver resultat inom 1 000 ± 5 m. Ett negativt test verifierar att planär Web Mercator-beräkning ger ≈ 1 914 m och därför avvisas av implementationen.
 
 <a id="tk-04"></a>
@@ -1108,6 +1111,19 @@ Uppskattning för en person på deltid. Sprintlängd två veckor.
 | ADR-06 | PMTiles för stora vektorlager | GeoServer/tile-server | Ingen serverdrift; en fil på CDN med Range-requests |
 | ADR-07 | Förberäknad hillshade | Terrain-RGB i realtid | Lägre klientbelastning, färre anrop, bättre kontroll över kartografin |
 | ADR-08 | Cookielös analys | Google Analytics | Undviker samtyckesbanner och tredjepartsöverföring helt |
+| ADR-09 | Självhostad bakgrundskarta (PMTiles ur Lantmäteriets nedladdning) | Lantmäteriets visningstjänst live | Inga anrop till Lantmäteriet från besökaren; ingen kvot |
+| ADR-10 | Stora datafiler som release-artefakter med SHA-256 | Git LFS, filen i repot | GitHub-gräns 100 MB/fil; verifierbar hämtning vid bygget |
+| ADR-11 | Origo som verktygsläge (delvis ersatt av ADR-15) | Hela sajten i Origo | Se ADR-02 |
+| ADR-12 | CSP per sida och edge-funktioner i dev | Gemensam CSP-header | Origo kräver style-attribut; dev utan netlify-cli |
+| ADR-13 | App-skal utan dokumentscroll | Scrollande sida | Fokus och mobilens adressfält flyttade kartan ur bild |
+| ADR-14 | Lantmäteriets API:er: historiska ortofoton, Markhöjd Direkt, STAC | Alla sju API:er | Bara det som behövs; OGC Features saknar behörighet |
+| ADR-15 | En sida, en karta; Origo laddas in i samma ruta; enspråkigt | Egen `/verktyg`-sida | Ersätter ADR-02:s egna route |
+| ADR-16 | Robusta lägen; kommungränsen som spärr; höjd som punkt | Byggflaggor, profilverktyg | Fel syns för besökaren; inga anrop utanför kommunen |
+| ADR-17 | `_redirects`/`_headers` som filer i publiceringen | Regler i netlify.toml | Netlify tillämpade en gammal toml |
+| ADR-18 | Full upplösning 0,5 m/px; SWEREF 99 TM som enda system | Detaljområden; 3010 och WGS 84 i gränssnittet | Skarp karta överallt; ett system |
+| ADR-19 | Om, Källor och Integritet som dialoger i appen | Sidor på arenm.se | NFK-24 uppfylls här och nu |
+| ADR-20 | Mätning via egen testad kod (patch i Origo) | `ol/sphere`; eget mätverktyg | M5 uppfyllt; TK-03 testar det som körs |
+| ADR-21 | Topp 10 parker; panel med flikar, stängd från början; ett urval per klick | Wikidata SPARQL; lager som lyssnar själva | Öppna, publicerbara data; inga motstridiga urval |
 
 ---
 
@@ -1180,8 +1196,12 @@ ur koden och står här bara som historik.*
 
 | Lager/data | Attributionstext som ska visas | Visas när |
 |---|---|---|
-| Topografisk webbkarta | © Lantmäteriet | Lagret är aktivt |
-| Ortofoto | © Lantmäteriet | Lagret är aktivt |
+| Topografisk webbkarta | © Lantmäteriet, CC BY 4.0 (licensen länkad) | Lagret är aktivt |
+| Ortofoto (historiska, 1960/1975) | © Lantmäteriet, historiska ortofoton <år> | Lagret är aktivt |
+| Kommungräns | © Lantmäteriet, Kommun, län och rike | Lagret är aktivt |
+| Markhöjd | © Lantmäteriet, Markhöjd Direkt | Höjden visas |
+| Ortnamn (sök) | © Lantmäteriet | Platskortet och sidfoten |
+| Parker (ADR-21) | Parker: © OpenStreetMap-bidragsgivare, ODbL (länkad) | Parklagret syns — alltid |
 | Hillshade (härlett ur höjddata) | Höjddata © Lantmäteriet, bearbetning Aren Mardian | Lagret är aktivt |
 | Badplatser och badvattenstatus | Källa: Havs- och vattenmyndigheten | Badvy och badpaneler |
 | Väderprognos | Källa: SMHI | Vädermodulen syns |

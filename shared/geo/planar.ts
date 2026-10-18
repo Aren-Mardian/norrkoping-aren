@@ -1,9 +1,13 @@
 /**
- * Planär längd och vitlistan över projektioner där den är godkänd (NFK-12).
+ * Planär längd och area, och vitlistan över projektioner där de är godkända (NFK-12).
  *
- * Egen modul **utan beroenden** — precis som crs.ts. Delen är utbruten för att den som bara
- * behöver planär längd eller vitlistan ska slippa dra in proj4 (42 kB gzip) via measure.ts;
- * Origos bundle har redan en egen kopia.
+ * Det här är **den kod som mäter på sajten**. Verktygslägets mätkontroll (Origo) anropar den via
+ * `src/origo/measureHook.ts` och en patch i Origos bygge (ADR-20) — tidigare räknade Origo på en
+ * sfär och gav −0,36 % öst–väst. Testerna i measure.test.ts och planar.test.ts testar därmed
+ * samma funktioner som besökaren kör (TK-03).
+ *
+ * Egen modul **utan beroenden** — precis som crs.ts — så att verktygsläget kan mäta utan att
+ * dra in proj4 (42 kB gzip) via measure.ts.
  */
 import { EPSG_3006 } from './crs.ts';
 
@@ -34,4 +38,62 @@ export function planarLength(coords: readonly XY[]): number {
     sum += Math.hypot(b[0] - a[0], b[1] - a[1]);
   }
   return sum;
+}
+
+/**
+ * Planär area av en polygon given som ringar — yttre ring först, därefter hål — med
+ * skosnöresformeln. Ringarnas orientering spelar ingen roll: varje rings belopp räknas, och
+ * hålen dras av från den yttre.
+ */
+export function planarArea(rings: readonly (readonly XY[])[]): number {
+  let total = 0;
+  rings.forEach((ring, i) => {
+    let twice = 0;
+    for (let j = 0; j < ring.length; j++) {
+      const a = ring[j];
+      const b = ring[(j + 1) % ring.length];
+      if (!a || !b) continue;
+      twice += a[0] * b[1] - b[0] * a[1];
+    }
+    const area = Math.abs(twice) / 2;
+    total += i === 0 ? area : -area;
+  });
+  return Math.max(0, total);
+}
+
+/** Geometri i GeoJSON-form: typ och koordinater. OpenLayers geometrier har samma två delar. */
+export interface GeometryLike {
+  type: string;
+  coordinates: unknown;
+}
+
+/**
+ * Planär längd av en linjegeometri, eller `null` om typen inte har någon längd. Samma typer som
+ * Origo mäter: LineString, LinearRing och MultiLineString.
+ */
+export function planarLengthOf(geometry: GeometryLike): number | null {
+  switch (geometry.type) {
+    case 'LineString':
+    case 'LinearRing':
+      return planarLength(geometry.coordinates as readonly XY[]);
+    case 'MultiLineString':
+      return (geometry.coordinates as readonly (readonly XY[])[]).reduce((sum, line) => sum + planarLength(line), 0);
+    default:
+      return null;
+  }
+}
+
+/** Planär area av en ytgeometri, eller `null` om typen inte har någon area (Polygon, MultiPolygon). */
+export function planarAreaOf(geometry: GeometryLike): number | null {
+  switch (geometry.type) {
+    case 'Polygon':
+      return planarArea(geometry.coordinates as readonly (readonly XY[])[]);
+    case 'MultiPolygon':
+      return (geometry.coordinates as readonly (readonly (readonly XY[])[])[]).reduce(
+        (sum, polygon) => sum + planarArea(polygon),
+        0,
+      );
+    default:
+      return null;
+  }
 }

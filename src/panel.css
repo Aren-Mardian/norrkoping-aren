@@ -1,8 +1,11 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Layout: karta + badplatspanel. Desktop (≥ 900 px): två kolumner, panelen som scrollbar
-   sidopanel och sidfoten som list under. Mobil: kartan fyller ytan, panelen ligger som bottom
-   sheet ovanpå kartan med tre lägen (UX-03) och sidfoten flyttas in sist i sheeten.
-   Alla färger via tokens (UX-05); status kodas med färg OCH tecken (UX-06).
+   Layout: karta + panel med flikarna Badplatser och Parker (ADR-21).
+
+   Panelen är stängd från början och öppnas med flikraden vid kartans högra kant.
+   Desktop (≥ 900 px): öppen panel är en kolumn till höger; kartan krymper och sidfoten ligger
+   som list under båda. Mobil: kartan fyller ytan, öppen panel är en bottom sheet i två
+   storlekar (UX-03), och sidfoten flyttas in sist i panelens scrollyta.
+   Alla färger via tokens (UX-05); status och typ kodas med färg OCH form/tecken (UX-06).
    ───────────────────────────────────────────────────────────────────────────── */
 
 :root {
@@ -18,8 +21,12 @@
   --c-top3-soft: #fff4d6;
   --c-advisory-bg: #fdecec;
   --c-advisory-border: #c62828;
+  /* Parker: grön som kontrast mot badplatsernas statusfärger. Vit text på --c-park är 5,1:1. */
+  --c-park: #2e7d32;
+  --c-park-contrast: #ffffff;
+  --c-park-soft: #e8f3e8;
+  --c-park-area: rgba(46, 125, 50, 0.18);
   --panel-w: 400px;
-  --sheet-peek: 168px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,6 +43,10 @@
     --c-top3-soft: #3a2f10;
     --c-advisory-bg: #3a1414;
     --c-advisory-border: #ff6b6b;
+    --c-park: #66bb6a;
+    --c-park-contrast: #0b1a0c;
+    --c-park-soft: #16261a;
+    --c-park-area: rgba(102, 187, 106, 0.22);
   }
 }
 
@@ -51,14 +62,6 @@
 
 /* ── Panel (bottom sheet på mobil) ────────────────────────────────────────── */
 
-/* Kartan slutar där sheeten börjar i peek-läge, så att zoom, växlare, skalstock och attribution
-   alltid syns (JK-02, UX-02). Öppnad sheet (half/full) lägger sig över kartan som på mobilkartor. */
-@media (max-width: 899px) {
-  .map-section {
-    padding-bottom: var(--sheet-peek);
-  }
-}
-
 .panel {
   position: absolute;
   left: 0;
@@ -67,24 +70,33 @@
   z-index: 30;
   display: flex;
   flex-direction: column;
-  height: var(--sheet-peek);
+  height: 56%;
   max-height: 92%;
   background: var(--c-surface);
   border-radius: var(--radius-l) var(--radius-l) 0 0;
   box-shadow: var(--shadow-2);
-  transition: height 220ms ease;
-}
-
-.panel[data-sheet='half'] {
-  height: 56%;
+  transition:
+    height 220ms ease,
+    transform 220ms ease,
+    visibility 0s linear 0s;
 }
 
 .panel[data-sheet='full'] {
   height: 92%;
 }
 
+/* Stängd: glider ut nedåt och blir osynlig först när rörelsen är klar. */
+.panel[data-open='false'] {
+  transform: translateY(105%);
+  visibility: hidden;
+  transition:
+    transform 220ms ease,
+    visibility 0s linear 220ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panel,
+  .panel[data-open='false'] {
     transition: none;
   }
 }
@@ -109,26 +121,112 @@
   background: var(--c-border);
 }
 
-.panel__head {
+/* Flikar + stäng. Ligger utanför scrollytan, så de syns alltid. */
+.panel__bar {
   flex: 0 0 auto;
-  padding: 0 var(--space-4) var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) 0 var(--space-4);
   border-bottom: 1px solid var(--c-border);
 }
 
-.panel__titles {
+.panel__tabs {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  gap: var(--space-1);
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.panel__titles h2 {
+.panel__tab {
+  position: relative;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--c-text-muted);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.panel__tab:hover,
+.panel__tab[aria-selected='true'] {
+  color: var(--c-text);
+}
+
+/* Markeringen under vald flik — form, inte bara färg (UX-06). */
+.panel__tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--c-accent);
+}
+
+.panel__tab[data-tab='park'][aria-selected='true']::after {
+  background: var(--c-park);
+}
+
+.panel__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--c-text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.panel__close:hover {
+  background: var(--c-surface-2);
+  color: var(--c-text);
+}
+
+.panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-4) var(--space-4);
+  scroll-padding-top: 7rem;
+}
+
+.tabpanel[hidden] {
+  display: none;
+}
+
+/* Flikens huvud (rubrik, status, filter) stannar kvar överst när listan skrollas. */
+.tabpanel__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 calc(-1 * var(--space-4)) var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.tabpanel__title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   letter-spacing: -0.01em;
 }
 
 .panel__count {
   font-size: 0.85rem;
+  font-weight: 400;
   color: var(--c-text-muted);
 }
 
@@ -149,15 +247,6 @@
   border-radius: var(--radius-s);
 }
 
-.panel__body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  scroll-padding-top: var(--space-3);
-}
-
 /* Sidfoten i sheeten (mobil): avslutar scrollytan med samma typografi som på desktop. */
 .panel__body > .footer {
   margin: var(--space-6) calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
@@ -165,9 +254,9 @@
   background: var(--c-surface-2);
 }
 
-/* Desktop: sidopanel i egen kolumn, kartan fyller resten (UX-01). */
+/* Desktop: öppen panel är en egen kolumn till höger; kartan fyller resten (UX-01). */
 @media (min-width: 900px) {
-  .layout {
+  .panel-open .layout {
     grid-template-columns: minmax(0, 1fr) var(--panel-w);
   }
 
@@ -180,15 +269,20 @@
     border-radius: 0;
     border-left: 1px solid var(--c-border);
     box-shadow: none;
+    transform: none;
     transition: none;
+  }
+
+  .panel[data-open='false'] {
+    display: none;
   }
 
   .panel__handle {
     display: none;
   }
 
-  .panel__head {
-    padding-top: var(--space-4);
+  .panel__bar {
+    padding-top: var(--space-2);
   }
 }
 
@@ -555,78 +649,290 @@
   font-size: 0.85rem;
 }
 
-/* ── In- och utfällning av panelen på desktop (UX-01) ──────────────────────── */
+/* ── Flikraden vid kartans högra kant (ADR-21) ──────────────────────────────
+   Desktop: under Verktyg-knappen uppe till höger, fri från zoomkontrollerna nere till höger.
+   Mobil: nere till höger ovanför "återställ vy" — inom tummens räckvidd (UX-02). */
 
-.panel__collapse {
-  margin-left: auto;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--c-text-muted);
-  font-size: 1.3rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.panel__collapse:hover {
-  background: var(--c-surface-2);
-  color: var(--c-text);
-}
-
-/* Fliken tillbaka: fäst vid kartans högerkant, vertikal text. */
-.panel-expand {
+.rail {
   position: absolute;
-  top: 50%;
-  right: 0;
-  z-index: 25;
-  transform: translateY(-50%);
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + 28px + 3 * var(--tap) + 5 * var(--space-1));
+  z-index: 12;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-2);
-  border: 1px solid var(--c-border);
-  border-right: 0;
-  border-radius: var(--radius-m) 0 0 var(--radius-m);
-  background: var(--c-surface);
-  color: var(--c-text);
-  font-size: 0.85rem;
-  font-weight: 600;
-  writing-mode: vertical-rl;
-  cursor: pointer;
-  box-shadow: var(--shadow-1);
-}
-
-.panel-expand[hidden] {
-  display: none;
-}
-
-.panel-expand span[aria-hidden] {
-  writing-mode: horizontal-tb;
-  font-size: 1.1rem;
-}
-
-.panel-expand:hover {
-  background: var(--c-surface-2);
-}
-
-/* Mobil: bottom sheet-lägena styr, så in-/utfällningen hör inte hemma där. */
-@media (max-width: 899px) {
-  .panel__collapse,
-  .panel-expand {
-    display: none;
-  }
 }
 
 @media (min-width: 900px) {
-  /* Infälld panel: kartan tar hela bredden. */
-  .panel-collapsed .layout {
-    grid-template-columns: minmax(0, 1fr);
+  .rail {
+    top: calc(var(--space-3) + var(--tap) + var(--space-3));
+    bottom: auto;
   }
+}
 
-  .panel-collapsed .panel {
-    display: none;
+.rail__btn {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 68px;
+  min-height: 60px;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-m);
+  background: var(--c-surface-glass);
+  color: var(--c-text);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.1;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.rail__btn:hover {
+  background: var(--c-surface-2);
+}
+
+.rail__icon {
+  width: 22px;
+  height: 22px;
+}
+
+.rail__btn[data-rail-tab='bad'] .rail__icon {
+  color: var(--c-accent);
+}
+
+.rail__btn[data-rail-tab='park'] .rail__icon {
+  color: var(--c-park);
+}
+
+/* Öppen flik: fylld knapp i flikens färg — form och färg, inte bara färg (UX-06). */
+.rail__btn.is-active[data-rail-tab='bad'] {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-accent-contrast);
+}
+
+.rail__btn.is-active[data-rail-tab='park'] {
+  background: var(--c-park);
+  border-color: var(--c-park);
+  color: var(--c-park-contrast);
+}
+
+.rail__btn.is-active .rail__icon {
+  color: inherit;
+}
+
+.rail__count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--c-text);
+  color: var(--c-surface);
+  font-size: 0.7rem;
+  line-height: 20px;
+  text-align: center;
+}
+
+.rail__count:empty {
+  display: none;
+}
+
+/* Mobil med öppen panel: flikarna finns i panelen; raden skulle bara ligga under sheeten. */
+@media (max-width: 899px) {
+  .panel-open .rail {
+    visibility: hidden;
   }
+}
+
+/* ── Parker (ADR-21) ──────────────────────────────────────────────────────── */
+
+.park-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.park-list[hidden],
+.park-method[hidden] {
+  display: none;
+}
+
+.park__btn {
+  display: block;
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
+  color: var(--c-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.park__btn:hover,
+.park.is-hover .park__btn {
+  border-color: var(--c-park);
+}
+
+.park.is-selected .park__btn {
+  border-color: var(--c-park);
+  box-shadow: 0 0 0 2px var(--c-park);
+}
+
+.park__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Samma fyrkant som på kartan — listan och kartan talar samma språk (UX-06). */
+.park__rank {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--c-park);
+  color: var(--c-park-contrast);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.park__names {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.park__name {
+  font-weight: 650;
+  font-size: 1rem;
+}
+
+.park__sub,
+.park__transit {
+  font-size: 0.8rem;
+  color: var(--c-text-muted);
+}
+
+.park__transit {
+  margin: var(--space-2) 0 0;
+}
+
+.park__score {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--c-text-muted);
+}
+
+.park-method .top3__method p {
+  border-left-color: var(--c-park);
+  background: var(--c-park-soft);
+}
+
+.park__weights {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-3) + 1rem);
+  border-left: 3px solid var(--c-park);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  background: var(--c-park-soft);
+  color: var(--c-text);
+}
+
+.park__weights li + li {
+  margin-top: var(--space-1);
+}
+
+.park__about {
+  margin: var(--space-3) 0;
+}
+
+.park__about blockquote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--c-park);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  background: var(--c-park-soft);
+  text-wrap: pretty;
+}
+
+.park__about figcaption {
+  margin-top: var(--space-1);
+  font-size: 0.75rem;
+  color: var(--c-text-muted);
+}
+
+.park__about a {
+  color: inherit;
+}
+
+.park__facilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.park__facilities li {
+  padding: 1px var(--space-2);
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.park__why {
+  margin: var(--space-4) 0;
+}
+
+/* Delbetygen som staplar. Värdet står också i text, så inget hänger på stapeln (NFK-09). */
+.scorebars {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.scorebar {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 3.25rem;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8rem;
+}
+
+.scorebar__track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--c-surface-2);
+  overflow: hidden;
+}
+
+.scorebar__fill {
+  display: block;
+  height: 100%;
+  background: var(--c-park);
+}
+
+.scorebar__value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--c-text-muted);
 }

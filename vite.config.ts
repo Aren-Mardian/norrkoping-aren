@@ -55,6 +55,19 @@ function ortnamnFacts(): { date: string; count: string } {
   }
 }
 
+/** Parkfilens hämtdatum och antal kandidater (tools/parker_osm.py, ADR-21). */
+function parkerFacts(): { date: string; candidates: string } {
+  try {
+    const fc = JSON.parse(readFileSync(join(DATA_DIR, 'park', 'parker.geojson'), 'utf8')) as {
+      retrieved?: string;
+      method?: { candidates?: number };
+    };
+    return { date: fc.retrieved ?? '', candidates: String(fc.method?.candidates ?? '') };
+  } catch {
+    return { date: '', candidates: '' };
+  }
+}
+
 /** Kartutsnittets datum och storlek (ADR-10-manifestet) — visas i sidfotens källförteckning. */
 function topoFacts(): { date: string; size: string } {
   try {
@@ -200,6 +213,7 @@ export default defineConfig({
     __TOPO_FACTS__: JSON.stringify(topoFacts()),
     __ORTNAMN_FACTS__: JSON.stringify(ortnamnFacts()),
     __KOMMUN_RETRIEVED__: JSON.stringify(kommunRetrieved()),
+    __PARKER_FACTS__: JSON.stringify(parkerFacts()),
   },
   build: {
     // Bygg rakt in i den sökväg som Netlify publicerar, så att `dist/` kan

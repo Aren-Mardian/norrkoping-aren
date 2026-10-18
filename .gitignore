@@ -15,3 +15,7 @@ tools/.venv/
 data/derived/*.pmtiles
 # Råuttaget av ortnamn (1,3 MB) är bara råvara för tools/ortnamn_index.py; indexet i data/sok/ checkas in
 data/derived/ortnamn.geojson
+
+# API-svar som tools/parker_osm.py sparar per dag (ADR-21)
+tools/.cache/
+__pycache__/

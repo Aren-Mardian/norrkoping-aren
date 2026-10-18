@@ -41,6 +41,8 @@ samma dignitet som att inte kreditera alls.
 `measureLength()` kastar hellre `ProjectionNotMeasurableError` än svarar fel (NFK-12). Sajten har ett
 enda referenssystem, SWEREF 99 TM (EPSG:3006) — se
 [docs/referenssystem.md](docs/referenssystem.md) och ADR-18. WGS 84 förekommer bara som dataformat.
+All mätning som besökaren gör går genom `shared/geo/planar.ts`, även i Origo (ADR-20): ändrar du där
+ändrar du det som visas, och testerna i `planar.test.ts` och `measureHook.test.ts` är de som gäller.
 
 **4. Kritiska vägen har en budget.** `npm run check:budget` bryter bygget om landningsvyns JavaScript
 passerar 180 kB gzip eller om Origo hamnar i den (NFK-02, TK-05). Nya beroenden i startvägen behöver

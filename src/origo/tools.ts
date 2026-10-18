@@ -4,8 +4,8 @@
  * Origo kan inte överta en befintlig OpenLayers-karta — den skapar alltid sin egen. Sidan har
  * därför två kartmotorer men **en kartyta**: vår lätta karta visas direkt, och när användaren
  * trycker "Verktyg" hämtas Origo (~590 kB brotli) med `import()` och monteras i samma ruta,
- * med samma vy, samma badplatser och samma markering. Den som aldrig öppnar verktygen betalar
- * ingenting för dem (TK-05, NFK-02).
+ * med samma vy, samma badplatser, samma parker och samma markering. Den som aldrig öppnar
+ * verktygen betalar ingenting för dem (TK-05, NFK-02).
  *
  * Hela den här modulen — och Origos bundle — ligger utanför landningsvyns kritiska väg.
  */
@@ -13,8 +13,11 @@ import { BASE, IS_DEV, TOPO_PMTILES_URL } from '../config/site.ts';
 import { t } from '../i18n/index.ts';
 import type { Badplats } from '../bad/model.ts';
 import { createBadLayerCore, type BadLayerCore, type OlKit, type OlMapLike } from '../bad/layerCore.ts';
+import { createPicker, type PickMapLike, type Selection } from '../map/picker.ts';
 import { createPmtilesTileLoader, type ImageTileLike } from '../map/pmtilesLoader.ts';
+import { createParkLayerCore, type ParkLayerCore, type ParkOlKit, type ParkPlacement } from '../park/layerCore.ts';
 import { createHojdVerktyg, type HojdVerktyg } from './hojdverktyg.ts';
+import { installMeasureOverride } from './measureHook.ts';
 import { ORIGO_CSS, ORIGO_SCRIPT, TOPO_LAYER_NAME, buildOrigoConfig } from './origoConfig.ts';
 
 export interface ToolsView {
@@ -25,11 +28,18 @@ export interface ToolsView {
 export interface Tools {
   /** Badplatser i Origos karta — samma symboler och träffytor som i vår egen (layerCore). */
   setSites(sites: ReadonlyArray<{ site: Badplats; xy: number[] }>): void;
-  setSelected(id: string | null): void;
-  setHover(id: string | null): void;
-  onSelect(cb: (id: string | null) => void): void;
-  onHover(cb: (id: string | null) => void): void;
+  /** Topp 10 parker — samma lager som i vår egen karta (park/layerCore). */
+  setParks(parks: readonly ParkPlacement[]): void;
+  setSelected(selection: Selection | null): void;
+  setHover(selection: Selection | null): void;
+  /** Ett klick på Origos karta ger ett urval — badplats, park eller ingenting (map/picker). */
+  onSelect(cb: (selection: Selection | null) => void): void;
+  onHover(cb: (selection: Selection | null) => void): void;
   zoomTo(xy: number[], zoom: number): void;
+  /** Passar in en utbredning [minX, minY, maxX, maxY] i EPSG:3006. */
+  fitTo(extent: number[]): void;
+  /** Utbredningen för en park i Origos lager, om den finns. */
+  parkExtent(id: string): number[] | undefined;
   getView(): ToolsView;
   /**
    * Mät upp kartytan och rita om. Måste anropas när verktygsläget blir synligt: elementet
@@ -144,6 +154,8 @@ export interface LoadToolsOptions {
 }
 
 export async function loadTools({ mount, view, statusHost, onBasemapFailure }: LoadToolsOptions): Promise<Tools> {
+  // Före Origo: mätkontrollen ska räkna planärt i SWEREF 99 TM med sajtens testade kod (ADR-20).
+  installMeasureOverride();
   await Promise.all([loadStylesheet(ORIGO_CSS), loadScript(ORIGO_SCRIPT)]);
   const Origo = window.Origo;
   if (!Origo) throw new Error('Origo kunde inte initieras');
@@ -162,7 +174,26 @@ export async function loadTools({ mount, view, statusHost, onBasemapFailure }: L
   const ol = Origo.ol;
   const map = viewer.getMap() as unknown as OlMapLike;
   let bad: BadLayerCore | null = null;
+  let parks: ParkLayerCore | null = null;
   if (ol) {
+    // Parkerna först: de ligger under badplatserna (zIndex 19 mot 20).
+    parks = createParkLayerCore(
+      {
+        Feature: ol.Feature,
+        Point: (ol.geom as { Point: unknown }).Point,
+        Polygon: (ol.geom as { Polygon: unknown }).Polygon,
+        MultiPolygon: (ol.geom as { MultiPolygon: unknown }).MultiPolygon,
+        VectorLayer: (ol.layer as { Vector: unknown }).Vector,
+        VectorSource: (ol.source as { Vector: unknown }).Vector,
+        Style: (ol.style as { Style: unknown }).Style,
+        RegularShape: (ol.style as { RegularShape: unknown }).RegularShape,
+        Fill: (ol.style as { Fill: unknown }).Fill,
+        Stroke: (ol.style as { Stroke: unknown }).Stroke,
+        Text: (ol.style as { Text: unknown }).Text,
+      } as unknown as ParkOlKit,
+      map,
+      t('attribution.parker'),
+    );
     bad = createBadLayerCore(
       {
         Feature: ol.Feature,
@@ -183,16 +214,34 @@ export async function loadTools({ mount, view, statusHost, onBasemapFailure }: L
   const olView = olMap.getView();
   const hojd = createHojdVerktyg(ol as never, map as never, statusHost);
 
-  const noop = (): void => {};
+  // Ett klick ger ett urval: badplatserna ligger överst och frågas först (ADR-21).
+  const pickables = [
+    ...(bad ? [{ kind: 'bad' as const, layer: bad.layer, hitTolerance: 12 }] : []),
+    ...(parks ? [{ kind: 'park' as const, layer: parks.markers, hitTolerance: 12 }] : []),
+  ];
+  const picker = createPicker(viewer.getMap() as unknown as PickMapLike, pickables);
+
+  const reduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return {
-    setSites: bad ? (sites) => bad.setSites(sites) : noop,
-    setSelected: bad ? (id) => bad.setSelected(id) : noop,
-    setHover: bad ? (id) => bad.setHover(id) : noop,
-    onSelect: bad ? (cb) => bad.onSelect(cb) : noop,
-    onHover: bad ? (cb) => bad.onHover(cb) : noop,
-    zoomTo(xy, zoom) {
-      olView.animate({ center: xy, zoom, duration: 400 });
+    setSites: (sites) => bad?.setSites(sites),
+    setParks: (list) => parks?.setParks(list),
+    setSelected(selection) {
+      bad?.setSelected(selection?.kind === 'bad' ? selection.id : null);
+      parks?.setSelected(selection?.kind === 'park' ? selection.id : null);
     },
+    setHover(selection) {
+      bad?.setHover(selection?.kind === 'bad' ? selection.id : null);
+      parks?.setHover(selection?.kind === 'park' ? selection.id : null);
+    },
+    onSelect: (cb) => picker.onSelect(cb),
+    onHover: (cb) => picker.onHover(cb),
+    zoomTo(xy, zoom) {
+      olView.animate({ center: xy, zoom, duration: reduced() ? 0 : 400 });
+    },
+    fitTo(extent) {
+      olView.fit(extent, { padding: [72, 72, 72, 72], maxZoom: 13, duration: reduced() ? 0 : 400 });
+    },
+    parkExtent: (id) => parks?.getExtent(id),
     getView: () => ({ center: olView.getCenter() ?? view.center, zoom: olView.getZoom() ?? view.zoom }),
     refresh() {
       olMap.updateSize();
@@ -208,6 +257,7 @@ export async function loadTools({ mount, view, statusHost, onBasemapFailure }: L
 
 interface OrigoView {
   animate(options: Record<string, unknown>): void;
+  fit(extent: number[], options: Record<string, unknown>): void;
   getCenter(): number[] | undefined;
   getZoom(): number | undefined;
 }

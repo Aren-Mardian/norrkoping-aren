@@ -1,0 +1,1710 @@
+{
+ "type": "FeatureCollection",
+ "name": "Topp 10 parker i Norrköpings kommun",
+ "license": "ODbL-1.0",
+ "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+ "attribution": "© OpenStreetMap-bidragsgivare (ODbL). Beskrivningar: Wikipedia (CC BY-SA 4.0). Rankning: Aren Mardian.",
+ "retrieved": "2026-10-18",
+ "sources": [
+  {
+   "name": "OpenStreetMap via Overpass API",
+   "url": "https://overpass-api.de/api/interpreter",
+   "license": "ODbL-1.0"
+  },
+  {
+   "name": "Wikipedia, MediaWiki API (artikelkoppling)",
+   "url": "https://sv.wikipedia.org/w/api.php",
+   "license": "CC BY-SA 4.0 (text)"
+  },
+  {
+   "name": "Wikidata (kommuntillhörighet)",
+   "url": "https://www.wikidata.org/w/api.php",
+   "license": "CC0-1.0"
+  },
+  {
+   "name": "Wikimedia REST API (sidvisningar, sammanfattningar)",
+   "url": "https://wikimedia.org/api/rest_v1/",
+   "license": "CC BY-SA 4.0 (text)"
+  }
+ ],
+ "method": {
+  "definition": "En park är det OpenStreetMap taggar leisure=park. Kandidat: har namn, minst 0,5 ha, mittpunkt inom kommungränsen.",
+  "weights": {
+   "utbud": 0.3,
+   "storlek": 0.25,
+   "kandhet": 0.25,
+   "kollektivtrafik": 0.2
+  },
+  "facilities": {
+   "lekplats": "Lekplats",
+   "toalett": "Toalett",
+   "dricksvatten": "Dricksvatten",
+   "utegym": "Utegym",
+   "grillplats": "Grillplats",
+   "hundrastgard": "Hundrastgård",
+   "servering": "Servering",
+   "konst": "Konst",
+   "vatten": "Damm eller fontän",
+   "bollplan": "Bollplan"
+  },
+  "transit": {
+   "fullScoreM": 100,
+   "zeroScoreM": 600
+  },
+  "pageviewsPeriod": "12 hela månader före hämtdatum, svenska Wikipedia, användare",
+  "crs": "Ytor och avstånd planärt i SWEREF 99 TM (EPSG:3006)",
+  "candidates": 20,
+  "excluded": [
+   {
+    "name": "Djuröns Naturreservat",
+    "osm": "way/601050217",
+    "reason": "naturreservat, inte anlagd park"
+   }
+  ]
+ },
+ "runnersUp": [
+  {
+   "name": "Gamla Lasarettsparken",
+   "score": 35.4
+  },
+  {
+   "name": "Folkets park",
+   "score": 32.7
+  },
+  {
+   "name": "Oxelbergsparken",
+   "score": 32.6
+  },
+  {
+   "name": "Vidablicksparken",
+   "score": 30.2
+  },
+  {
+   "name": "Skulpturparken",
+   "score": 28.0
+  }
+ ],
+ "features": [
+  {
+   "type": "Feature",
+   "id": "park-folkparken",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.162707,
+       58.587893
+      ],
+      [
+       16.162675,
+       58.588486
+      ],
+      [
+       16.163174,
+       58.588517
+      ],
+      [
+       16.162906,
+       58.590916
+      ],
+      [
+       16.162828,
+       58.592722
+      ],
+      [
+       16.163231,
+       58.592809
+      ],
+      [
+       16.164333,
+       58.592962
+      ],
+      [
+       16.173441,
+       58.594188
+      ],
+      [
+       16.173276,
+       58.591363
+      ],
+      [
+       16.172394,
+       58.591321
+      ],
+      [
+       16.172337,
+       58.589979
+      ],
+      [
+       16.168175,
+       58.590003
+      ],
+      [
+       16.168127,
+       58.589333
+      ],
+      [
+       16.169148,
+       58.589304
+      ],
+      [
+       16.169148,
+       58.589375
+      ],
+      [
+       16.169721,
+       58.589374
+      ],
+      [
+       16.169799,
+       58.588688
+      ],
+      [
+       16.169695,
+       58.5886
+      ],
+      [
+       16.169498,
+       58.588637
+      ],
+      [
+       16.169608,
+       58.588767
+      ],
+      [
+       16.169466,
+       58.588921
+      ],
+      [
+       16.169003,
+       58.588901
+      ],
+      [
+       16.16854,
+       58.589013
+      ],
+      [
+       16.168459,
+       58.588994
+      ],
+      [
+       16.168183,
+       58.589044
+      ],
+      [
+       16.167959,
+       58.589116
+      ],
+      [
+       16.167644,
+       58.589123
+      ],
+      [
+       16.167432,
+       58.589176
+      ],
+      [
+       16.167236,
+       58.589162
+      ],
+      [
+       16.16652,
+       58.589211
+      ],
+      [
+       16.166495,
+       58.589245
+      ],
+      [
+       16.165548,
+       58.589365
+      ],
+      [
+       16.16366,
+       58.588202
+      ],
+      [
+       16.163356,
+       58.587915
+      ],
+      [
+       16.162707,
+       58.587893
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "folkparken",
+    "rank": 1,
+    "name": "Folkparken",
+    "center": [
+     16.167638,
+     58.591124
+    ],
+    "areaM2": 268290,
+    "facilities": [
+     "lekplats",
+     "dricksvatten",
+     "utegym",
+     "grillplats",
+     "servering",
+     "konst",
+     "vatten",
+     "bollplan"
+    ],
+    "transit": {
+     "name": "Abel Beckers gata",
+     "kind": "buss",
+     "distanceM": 20
+    },
+    "wikipedia": {
+     "title": "Folkparken, Norrköping",
+     "url": "https://sv.wikipedia.org/wiki/Folkparken%2C_Norrk%C3%B6ping",
+     "extract": "Folkparken är en park i centrala Norrköping som är placerad på Dragsgärdet vid Norra promenaden. I anslutning till parken ligger Matteuskyrkan och Norra begravningsplatsen.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.sv"
+    },
+    "pageviews12m": 504,
+    "score": 90.4,
+    "scoreParts": {
+     "utbud": 80.0,
+     "storlek": 100.0,
+     "kandhet": 85.5,
+     "kollektivtrafik": 100.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/24676996"
+     ],
+     "wikidata": "Q10497447"
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "park-abackarna",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.171814,
+       58.587699
+      ],
+      [
+       16.171726,
+       58.587819
+      ],
+      [
+       16.171196,
+       58.587764
+      ],
+      [
+       16.17031,
+       58.587876
+      ],
+      [
+       16.168332,
+       58.588357
+      ],
+      [
+       16.167512,
+       58.588508
+      ],
+      [
+       16.167146,
+       58.588545
+      ],
+      [
+       16.166421,
+       58.589253
+      ],
+      [
+       16.165548,
+       58.589365
+      ],
+      [
+       16.16366,
+       58.588202
+      ],
+      [
+       16.163356,
+       58.587915
+      ],
+      [
+       16.162707,
+       58.587893
+      ],
+      [
+       16.16264,
+       58.5878
+      ],
+      [
+       16.161836,
+       58.587783
+      ],
+      [
+       16.160575,
+       58.588217
+      ],
+      [
+       16.159245,
+       58.588584
+      ],
+      [
+       16.15842,
+       58.588716
+      ],
+      [
+       16.158085,
+       58.588694
+      ],
+      [
+       16.157363,
+       58.588544
+      ],
+      [
+       16.153664,
+       58.589283
+      ],
+      [
+       16.152945,
+       58.588562
+      ],
+      [
+       16.15294,
+       58.588397
+      ],
+      [
+       16.153547,
+       58.588229
+      ],
+      [
+       16.152825,
+       58.587585
+      ],
+      [
+       16.151743,
+       58.587935
+      ],
+      [
+       16.151219,
+       58.586919
+      ],
+      [
+       16.152109,
+       58.586676
+      ],
+      [
+       16.152716,
+       58.58634
+      ],
+      [
+       16.153043,
+       58.5864
+      ],
+      [
+       16.154869,
+       58.586397
+      ],
+      [
+       16.155472,
+       58.586617
+      ],
+      [
+       16.155766,
+       58.586855
+      ],
+      [
+       16.15629,
+       58.586927
+      ],
+      [
+       16.157192,
+       58.586947
+      ],
+      [
+       16.157778,
+       58.586997
+      ],
+      [
+       16.158287,
+       58.587286
+      ],
+      [
+       16.158838,
+       58.58732
+      ],
+      [
+       16.159886,
+       58.587199
+      ],
+      [
+       16.162817,
+       58.586262
+      ],
+      [
+       16.163289,
+       58.586244
+      ],
+      [
+       16.16348,
+       58.586544
+      ],
+      [
+       16.164758,
+       58.587408
+      ],
+      [
+       16.167314,
+       58.587642
+      ],
+      [
+       16.168638,
+       58.58783
+      ],
+      [
+       16.168594,
+       58.588021
+      ],
+      [
+       16.169035,
+       58.587984
+      ],
+      [
+       16.170184,
+       58.587666
+      ],
+      [
+       16.171331,
+       58.587597
+      ],
+      [
+       16.171814,
+       58.587699
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "abackarna",
+    "rank": 2,
+    "name": "Åbackarna",
+    "center": [
+     16.157445,
+     58.587865
+    ],
+    "areaM2": 177880,
+    "facilities": [
+     "lekplats",
+     "servering"
+    ],
+    "transit": {
+     "name": "Vägträffen",
+     "kind": "spårvagn",
+     "distanceM": 110
+    },
+    "wikipedia": {
+     "title": "Åbackarna",
+     "url": "https://sv.wikipedia.org/wiki/%C3%85backarna",
+     "extract": "Åbackarna är ett lummigt område kring Motala ström i Norrköping.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.sv"
+    },
+    "pageviews12m": 194,
+    "score": 66.1,
+    "scoreParts": {
+     "utbud": 20.0,
+     "storlek": 89.5,
+     "kandhet": 72.4,
+     "kollektivtrafik": 98.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/469419555"
+     ],
+     "wikidata": "Q10726152"
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "park-klingsbergsparken",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.18925,
+       58.577024
+      ],
+      [
+       16.187774,
+       58.576183
+      ],
+      [
+       16.187147,
+       58.576493
+      ],
+      [
+       16.184814,
+       58.577796
+      ],
+      [
+       16.18476,
+       58.578171
+      ],
+      [
+       16.184809,
+       58.578266
+      ],
+      [
+       16.184653,
+       58.578478
+      ],
+      [
+       16.183843,
+       58.57878
+      ],
+      [
+       16.183972,
+       58.578968
+      ],
+      [
+       16.186117,
+       58.578792
+      ],
+      [
+       16.186193,
+       58.578864
+      ],
+      [
+       16.186311,
+       58.579331
+      ],
+      [
+       16.186665,
+       58.579298
+      ],
+      [
+       16.186734,
+       58.578794
+      ],
+      [
+       16.18682,
+       58.578727
+      ],
+      [
+       16.187491,
+       58.578758
+      ],
+      [
+       16.187598,
+       58.578313
+      ],
+      [
+       16.188032,
+       58.578336
+      ],
+      [
+       16.188038,
+       58.578266
+      ],
+      [
+       16.188145,
+       58.578193
+      ],
+      [
+       16.187893,
+       58.578182
+      ],
+      [
+       16.187904,
+       58.578087
+      ],
+      [
+       16.188006,
+       58.578003
+      ],
+      [
+       16.188376,
+       58.578028
+      ],
+      [
+       16.188553,
+       58.577877
+      ],
+      [
+       16.188612,
+       58.577715
+      ],
+      [
+       16.188408,
+       58.577603
+      ],
+      [
+       16.18925,
+       58.577024
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "klingsbergsparken",
+    "rank": 3,
+    "name": "Klingsbergsparken",
+    "center": [
+     16.186726,
+     58.577755
+    ],
+    "areaM2": 48685,
+    "facilities": [
+     "lekplats",
+     "grillplats",
+     "bollplan"
+    ],
+    "transit": {
+     "name": "Såpkullen",
+     "kind": "buss",
+     "distanceM": 120
+    },
+    "wikipedia": {
+     "title": "Klingsbergsparken",
+     "url": "https://sv.wikipedia.org/wiki/Klingsbergsparken",
+     "extract": "Klingsbergsparken är en park i stadsdelen Klingsberg i Norrköping.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.sv"
+    },
+    "pageviews12m": 80,
+    "score": 57.4,
+    "scoreParts": {
+     "utbud": 30.0,
+     "storlek": 56.5,
+     "kandhet": 60.4,
+     "kollektivtrafik": 96.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/91859393"
+     ],
+     "wikidata": "Q31888402"
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "park-stromparken",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.184044,
+       58.589629
+      ],
+      [
+       16.184427,
+       58.589806
+      ],
+      [
+       16.184875,
+       58.589956
+      ],
+      [
+       16.185005,
+       58.589857
+      ],
+      [
+       16.185215,
+       58.589907
+      ],
+      [
+       16.18512,
+       58.590328
+      ],
+      [
+       16.185218,
+       58.590454
+      ],
+      [
+       16.185306,
+       58.590467
+      ],
+      [
+       16.185289,
+       58.590499
+      ],
+      [
+       16.184997,
+       58.590459
+      ],
+      [
+       16.184887,
+       58.590593
+      ],
+      [
+       16.184714,
+       58.590675
+      ],
+      [
+       16.184549,
+       58.590858
+      ],
+      [
+       16.18442,
+       58.591223
+      ],
+      [
+       16.184424,
+       58.591925
+      ],
+      [
+       16.184886,
+       58.591988
+      ],
+      [
+       16.184877,
+       58.592059
+      ],
+      [
+       16.184709,
+       58.59233
+      ],
+      [
+       16.18428,
+       58.592815
+      ],
+      [
+       16.184106,
+       58.592832
+      ],
+      [
+       16.184117,
+       58.592516
+      ],
+      [
+       16.183604,
+       58.592445
+      ],
+      [
+       16.183422,
+       58.592072
+      ],
+      [
+       16.183408,
+       58.591889
+      ],
+      [
+       16.184295,
+       58.590361
+      ],
+      [
+       16.18429,
+       58.590029
+      ],
+      [
+       16.184044,
+       58.589629
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "stromparken",
+    "rank": 4,
+    "name": "Strömparken",
+    "center": [
+     16.184061,
+     58.591404
+    ],
+    "areaM2": 15483,
+    "facilities": [
+     "lekplats",
+     "servering",
+     "vatten"
+    ],
+    "transit": {
+     "name": "Knäppingsborgsgatan",
+     "kind": "buss",
+     "distanceM": 30
+    },
+    "wikipedia": {
+     "title": "Strömparken",
+     "url": "https://sv.wikipedia.org/wiki/Str%C3%B6mparken",
+     "extract": "Strömparken är en kommunal park på högra stranden av Motala ström i Gamla staden i Norrköping. Strömparken ritades av Ivar Tengbom och anlades 1922 genom utfyllnad av Motala ström med sten från kraftverksbyggen i strömmen.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.sv"
+    },
+    "pageviews12m": 288,
+    "score": 55.3,
+    "scoreParts": {
+     "utbud": 30.0,
+     "storlek": 27.3,
+     "kandhet": 77.9,
+     "kollektivtrafik": 100.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/27666697"
+     ],
+     "wikidata": "Q19978700"
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "park-karl-johans-park",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.185061,
+       58.593944
+      ],
+      [
+       16.184192,
+       58.595588
+      ],
+      [
+       16.184017,
+       58.59571
+      ],
+      [
+       16.18347,
+       58.595706
+      ],
+      [
+       16.183197,
+       58.595566
+      ],
+      [
+       16.183573,
+       58.594834
+      ],
+      [
+       16.183811,
+       58.594667
+      ],
+      [
+       16.184105,
+       58.593955
+      ],
+      [
+       16.183955,
+       58.593889
+      ],
+      [
+       16.184093,
+       58.59364
+      ],
+      [
+       16.185061,
+       58.593944
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "karl-johans-park",
+    "rank": 5,
+    "name": "Karl Johans park",
+    "center": [
+     16.184226,
+     58.594682
+    ],
+    "areaM2": 11962,
+    "facilities": [
+     "servering",
+     "vatten"
+    ],
+    "transit": {
+     "name": "Norrköpings resecentrum",
+     "kind": "spårvagn",
+     "distanceM": 50
+    },
+    "wikipedia": {
+     "title": "Carl Johans park",
+     "url": "https://sv.wikipedia.org/wiki/Carl_Johans_park",
+     "extract": "Carl Johans park är en park i Norrköping som skapades 1887 genom en omgestaltning av Carl Johans torg, tidigare Saltängstorget. I parken finns sedan 1926 motivrabatten Kaktusplanteringen med olika motiv varje år.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.sv"
+    },
+    "pageviews12m": 653,
+    "score": 53.5,
+    "scoreParts": {
+     "utbud": 20.0,
+     "storlek": 20.8,
+     "kandhet": 89.1,
+     "kollektivtrafik": 100.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/93445064"
+     ],
+     "wikidata": "Q10543695"
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "park-vasaparken",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.196069,
+       58.580971
+      ],
+      [
+       16.195748,
+       58.580695
+      ],
+      [
+       16.195074,
+       58.580396
+      ],
+      [
+       16.194029,
+       58.581319
+      ],
+      [
+       16.193756,
+       58.581434
+      ],
+      [
+       16.193684,
+       58.581592
+      ],
+      [
+       16.193603,
+       58.581589
+      ],
+      [
+       16.193679,
+       58.581622
+      ],
+      [
+       16.193856,
+       58.581575
+      ],
+      [
+       16.194096,
+       58.581602
+      ],
+      [
+       16.193894,
+       58.581709
+      ],
+      [
+       16.193619,
+       58.582682
+      ],
+      [
+       16.192641,
+       58.58262
+      ],
+      [
+       16.192408,
+       58.583225
+      ],
+      [
+       16.192207,
+       58.5835
+      ],
+      [
+       16.19189,
+       58.583715
+      ],
+      [
+       16.191954,
+       58.583756
+      ],
+      [
+       16.192294,
+       58.583828
+      ],
+      [
+       16.196458,
+       58.584383
+      ],
+      [
+       16.196714,
+       58.58426
+      ],
+      [
+       16.196533,
+       58.58353
+      ],
+      [
+       16.19637,
+       58.583299
+      ],
+      [
+       16.194211,
+       58.582961
+      ],
+      [
+       16.194613,
+       58.582169
+      ],
+      [
+       16.194946,
+       58.581702
+      ],
+      [
+       16.19558,
+       58.581196
+      ],
+      [
+       16.196069,
+       58.580971
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "vasaparken",
+    "rank": 6,
+    "name": "Vasaparken",
+    "center": [
+     16.194145,
+     58.582311
+    ],
+    "areaM2": 48060,
+    "facilities": [
+     "lekplats",
+     "toalett",
+     "utegym",
+     "hundrastgard",
+     "konst"
+    ],
+    "transit": {
+     "name": "Ljura centrum",
+     "kind": "spårvagn",
+     "distanceM": 100
+    },
+    "wikipedia": null,
+    "pageviews12m": 0,
+    "score": 49.0,
+    "scoreParts": {
+     "utbud": 50.0,
+     "storlek": 56.2,
+     "kandhet": 0.0,
+     "kollektivtrafik": 100.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/95272607"
+     ],
+     "wikidata": null
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "park-krusenhov",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.223379,
+       58.639806
+      ],
+      [
+       16.223085,
+       58.640115
+      ],
+      [
+       16.223552,
+       58.640532
+      ],
+      [
+       16.223476,
+       58.640758
+      ],
+      [
+       16.222606,
+       58.640768
+      ],
+      [
+       16.222319,
+       58.641003
+      ],
+      [
+       16.222971,
+       58.641482
+      ],
+      [
+       16.223798,
+       58.641531
+      ],
+      [
+       16.224292,
+       58.641204
+      ],
+      [
+       16.225302,
+       58.640894
+      ],
+      [
+       16.225612,
+       58.640926
+      ],
+      [
+       16.226142,
+       58.641163
+      ],
+      [
+       16.227736,
+       58.640191
+      ],
+      [
+       16.226886,
+       58.639727
+      ],
+      [
+       16.226722,
+       58.639334
+      ],
+      [
+       16.226295,
+       58.639124
+      ],
+      [
+       16.22421,
+       58.638341
+      ],
+      [
+       16.224044,
+       58.638356
+      ],
+      [
+       16.22338,
+       58.638806
+      ],
+      [
+       16.224241,
+       58.639284
+      ],
+      [
+       16.223379,
+       58.639806
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "krusenhov",
+    "rank": 7,
+    "name": "Krusenhov",
+    "center": [
+     16.225238,
+     58.639942
+    ],
+    "areaM2": 56663,
+    "facilities": [],
+    "transit": {
+     "name": "Östra Bravikenvägen",
+     "kind": "buss",
+     "distanceM": 480
+    },
+    "wikipedia": {
+     "title": "Krusenhof",
+     "url": "https://sv.wikipedia.org/wiki/Krusenhof",
+     "extract": "Krusenhof är ett gods i Kvillinge socken, Norrköpings kommun, Östergötlands län.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.sv"
+    },
+    "pageviews12m": 1448,
+    "score": 44.9,
+    "scoreParts": {
+     "utbud": 0.0,
+     "storlek": 60.4,
+     "kandhet": 100.0,
+     "kollektivtrafik": 24.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/172419673"
+     ],
+     "wikidata": "Q10549591"
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "park-ljuraparken",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.201878,
+       58.580334
+      ],
+      [
+       16.201634,
+       58.580493
+      ],
+      [
+       16.201543,
+       58.580636
+      ],
+      [
+       16.201605,
+       58.580864
+      ],
+      [
+       16.201779,
+       58.581012
+      ],
+      [
+       16.202259,
+       58.58119
+      ],
+      [
+       16.202637,
+       58.581232
+      ],
+      [
+       16.202879,
+       58.581198
+      ],
+      [
+       16.203249,
+       58.581064
+      ],
+      [
+       16.203402,
+       58.580946
+      ],
+      [
+       16.203466,
+       58.580753
+      ],
+      [
+       16.203369,
+       58.580548
+      ],
+      [
+       16.203208,
+       58.580433
+      ],
+      [
+       16.202873,
+       58.580303
+      ],
+      [
+       16.202651,
+       58.580265
+      ],
+      [
+       16.20212,
+       58.580275
+      ],
+      [
+       16.201878,
+       58.580334
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "ljuraparken",
+    "rank": 8,
+    "name": "Ljuraparken",
+    "center": [
+     16.202502,
+     58.580729
+    ],
+    "areaM2": 9362,
+    "facilities": [],
+    "transit": {
+     "name": "Kardusen",
+     "kind": "buss",
+     "distanceM": 140
+    },
+    "wikipedia": {
+     "title": "Ljuraparken",
+     "url": "https://sv.wikipedia.org/wiki/Ljuraparken",
+     "extract": "Ljuraparken ligger i mitt i stadsdelen Ljura i Norrköping. Parken anlades samtidigt som man byggde stadsdelen Ljura i slutet av 1950-talet.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.sv"
+    },
+    "pageviews12m": 81,
+    "score": 37.2,
+    "scoreParts": {
+     "utbud": 0.0,
+     "storlek": 14.5,
+     "kandhet": 60.5,
+     "kollektivtrafik": 92.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/95028042"
+     ],
+     "wikidata": "Q10568392"
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "park-enebyparken",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.149539,
+       58.607717
+      ],
+      [
+       16.149281,
+       58.607926
+      ],
+      [
+       16.151037,
+       58.608589
+      ],
+      [
+       16.150717,
+       58.608812
+      ],
+      [
+       16.150374,
+       58.60868
+      ],
+      [
+       16.149054,
+       58.608389
+      ],
+      [
+       16.148604,
+       58.608132
+      ],
+      [
+       16.146833,
+       58.60759
+      ],
+      [
+       16.145771,
+       58.607372
+      ],
+      [
+       16.145321,
+       58.607116
+      ],
+      [
+       16.144957,
+       58.607257
+      ],
+      [
+       16.144918,
+       58.607227
+      ],
+      [
+       16.145263,
+       58.607086
+      ],
+      [
+       16.145079,
+       58.606985
+      ],
+      [
+       16.143369,
+       58.606674
+      ],
+      [
+       16.142493,
+       58.607361
+      ],
+      [
+       16.142257,
+       58.607275
+      ],
+      [
+       16.143133,
+       58.606571
+      ],
+      [
+       16.143068,
+       58.60654
+      ],
+      [
+       16.142922,
+       58.606321
+      ],
+      [
+       16.142512,
+       58.606262
+      ],
+      [
+       16.142465,
+       58.606199
+      ],
+      [
+       16.142128,
+       58.606248
+      ],
+      [
+       16.142372,
+       58.605662
+      ],
+      [
+       16.142925,
+       58.605703
+      ],
+      [
+       16.143282,
+       58.604835
+      ],
+      [
+       16.143718,
+       58.60488
+      ],
+      [
+       16.143744,
+       58.604924
+      ],
+      [
+       16.143527,
+       58.605216
+      ],
+      [
+       16.145425,
+       58.605792
+      ],
+      [
+       16.144846,
+       58.606327
+      ],
+      [
+       16.147402,
+       58.607173
+      ],
+      [
+       16.147398,
+       58.607245
+      ],
+      [
+       16.14917,
+       58.607885
+      ],
+      [
+       16.14944,
+       58.607681
+      ],
+      [
+       16.149539,
+       58.607717
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "enebyparken",
+    "rank": 9,
+    "name": "Enebyparken",
+    "center": [
+     16.145266,
+     58.60682
+    ],
+    "areaM2": 44694,
+    "facilities": [
+     "lekplats"
+    ],
+    "transit": {
+     "name": "Vidablick",
+     "kind": "spårvagn",
+     "distanceM": 20
+    },
+    "wikipedia": null,
+    "pageviews12m": 0,
+    "score": 36.6,
+    "scoreParts": {
+     "utbud": 10.0,
+     "storlek": 54.3,
+     "kandhet": 0.0,
+     "kollektivtrafik": 100.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/278602641"
+     ],
+     "wikidata": null
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "park-stromsholmen",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       16.189846,
+       58.593972
+      ],
+      [
+       16.189705,
+       58.593887
+      ],
+      [
+       16.189771,
+       58.593787
+      ],
+      [
+       16.189902,
+       58.59375
+      ],
+      [
+       16.190448,
+       58.59379
+      ],
+      [
+       16.192696,
+       58.594068
+      ],
+      [
+       16.19288,
+       58.594182
+      ],
+      [
+       16.1928,
+       58.594234
+      ],
+      [
+       16.192396,
+       58.594264
+      ],
+      [
+       16.191822,
+       58.594259
+      ],
+      [
+       16.190929,
+       58.594193
+      ],
+      [
+       16.189846,
+       58.593972
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "slug": "stromsholmen",
+    "rank": 10,
+    "name": "Strömsholmen",
+    "center": [
+     16.190922,
+     58.593988
+    ],
+    "areaM2": 5298,
+    "facilities": [],
+    "transit": {
+     "name": "Nya torget",
+     "kind": "spårvagn",
+     "distanceM": 190
+    },
+    "wikipedia": {
+     "title": "Strömsholmen, Norrköping",
+     "url": "https://sv.wikipedia.org/wiki/Str%C3%B6msholmen%2C_Norrk%C3%B6ping",
+     "extract": "Strömsholmen är en 200 meter lång ö i Motala ström i den tidigare Norrköpings inre hamn och var tidigare även namnet på en på denna ö belägen fashionabel sommarrestaurang, vilken under vintersäsongerna förvandlades till kafé och danssalong. Till husbanden på stället hörde orkestern Globes.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.sv"
+    },
+    "pageviews12m": 310,
+    "score": 36.1,
+    "scoreParts": {
+     "utbud": 0.0,
+     "storlek": 0.0,
+     "kandhet": 78.9,
+     "kollektivtrafik": 82.0
+    },
+    "links": {
+     "osm": [
+      "https://www.openstreetmap.org/way/24450652"
+     ],
+     "wikidata": "Q10682236"
+    },
+    "provenance": {
+     "geometrySource": "OpenStreetMap",
+     "geometryLicense": "ODbL-1.0",
+     "positionAccuracyM": 5,
+     "updated": "2026-10-18",
+     "reviewDue": "2027-04-01"
+    }
+   }
+  }
+ ]
+}

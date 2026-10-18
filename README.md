@@ -14,9 +14,10 @@ Målplattform: `https://arenm.se/projekt/norrkoping`
 | 0 | Grund — repo, Vite+TS, CI, tile-proxy, CSP/headers, dev-läge utan token | **Klar** — i drift på Netlify. Headerledet är dock inte i mål, se driftnotisen nedan |
 | 1 | Karta står — LM-bakgrund, växlare, kommungräns, startextent, skalstock | **Klar** — Lantmäteriets topografiska karta självhostad som PMTiles (ADR-09/10), **kommungräns från Lantmäteriet** (CC BY 4.0), växlare inkl. mörkt läge och **flygbild 1960/1975** (ADR-14), startextent, skalstock |
 | 3 | Badplatser — HaV-integration, status, Topp 3, varningar, filter, SMHI | **Klar (första version)** — 19 badplatser, `/api/bad/status` (IK-02) med stale-cache, `/api/vader` (IK-03, SMHI snow1g), Topp 3 med viktningen förklarad på plats, avrådan som inte kan filtreras bort (DK-07), panel/bottom sheet i app-skal (UX-03, ADR-13). Återstår: faciliteter (kuratering), badindex (FK-19), tillgänglighetsfilter (FK-20) |
-| 4 | Verktygsläge — mät, rita, koordinater, höjd, dela, utskrift, lager | **Klar** (ADR-11/12/15) — Origo laddas in i **samma karta** med knappen "Verktyg"; ingen egen sida längre. Gamla `/origo/`- och `/verktyg/`-länkar ger 301 till kartan |
+| 4 | Verktygsläge — mät, rita, koordinater, höjd, dela, utskrift, lager | **Klar** (ADR-11/12/15/20) — Origo laddas in i **samma karta** med knappen "Verktyg"; ingen egen sida längre. Mätningen går genom sajtens egen testade kod, planärt i SWEREF 99 TM (ADR-20, M5 uppfyllt). Gamla `/origo/`- och `/verktyg/`-länkar ger 301 till kartan |
 | — | Lantmäteriets API:er — flygbild, höjd, ortnamn, kommungräns | **Klar** (ADR-14) — `/api/hojd` (Markhöjd Direkt), ortnamnssök, höjd som punktmätning i verktygsläget (ADR-16). Återstår: OGC-Features (appkontot saknar behörighet) |
-| 2, 5–7 | Se kravspec §12 | Delvis. **Om projektet, Källor och licenser och Integritet finns i appen** (ADR-19) — NFK-24 uppfylld. Kvar: Topp 10 (sprint 2), PWA (FK-35), statussida (FK-37), SEO och OG-bilder (NFK-32/33) |
+| 2 | Topp 10 | **Topp 10 parker** (ADR-21) — 20 kandidater ur OpenStreetMap, rankade på utbud, storlek, kändhet och kollektivtrafik; panel med flikar, stängd från början. Kvar: bilder (JK-06), djuplänk per park (FK-11), temafilter (FK-13) |
+| 5–7 | Se kravspec §12 | Delvis. **Om projektet, Källor och licenser och Integritet finns i appen** (ADR-19) — NFK-24 uppfylld. Kvar: PWA (FK-35), statussida (FK-37), SEO och OG-bilder (NFK-32/33) |
 
 ## Kom igång (under 10 minuter)
 
@@ -80,21 +81,41 @@ reproducerbart och dokumenterat i filens `top3Method`. Dynamisk status: `/api/ba
 (normaliserad i `netlify/lib/hav.ts`, cachad 1 h, stale-svar vid uppströmsfel). Väder:
 `/api/vader?lat&lon` (SMHI snow1g, koordinater avrundade till 2 decimaler).
 
+### Parker (ADR-21)
+
+Grunddata: `data/park/parker.geojson` (ODbL, se `data/park/LICENSE-ODbL`), byggd av
+`tools/parker_osm.py` från OpenStreetMap (Overpass API), svenska Wikipedia (MediaWiki API) och
+Wikimedia REST (sidvisningar, sammanfattningar). En park är det OSM taggar `leisure=park`, med namn
+och minst 0,5 ha inom kommungränsen; naturreservat utesluts. Fyra delbetyg — utbud 30 %, storlek
+25 %, kändhet 25 %, kollektivtrafik 20 % — räknas planärt i SWEREF 99 TM. Metoden, kandidaterna och
+de närmast utanför står i filen och visas i fliken Parker. Väder: samma `/api/vader` som badplatserna.
+
+```bash
+tools/.venv/Scripts/python tools/parker_osm.py
+```
+
+API-svaren sparas per dag i `tools/.cache/parker/` (git-ignorerad), så en omkörning samma dag
+belastar inte de öppna tjänsterna igen.
+
 ### Verktygsläget (Origo i samma karta)
 
 Knappen **Verktyg** över kartan laddar
 [Origo](https://github.com/origo-map/origo) 2.10.0 (BSD 2-clause) från `public/vendor/origo-2.10.0/`
-och monterar den i samma kartruta, med samma vy och samma badplatser (ADR-15).
+och monterar den i samma kartruta, med samma vy, samma badplatser och samma parker (ADR-15, ADR-21).
 Origo finns inte på npm; bundlen byggs reproducerbart med `node tools/build-origo.mjs` och checkas in
-(2,7 MB, med `VERSION.json`). Sidans kritiska väg laddar aldrig Origo — den hämtas först vid klick,
+(2,7 MB, med `VERSION.json`). Bygget tillämpar patcharna i `tools/origo-patches/` och skriver deras
+SHA-256 i `VERSION.json`. Den enda patchen i dag låter Origos mätning fråga sajtens planära kod i
+`shared/geo/planar.ts` i stället för att räkna på en sfär (ADR-20). Sidans kritiska väg laddar aldrig Origo — den hämtas först vid klick,
 och `npm run check:budget` bevakar båda delarna (TK-05). Detaljer i
 [ADR-11](docs/adr/ADR-11-origo-verktygslage.md) och [ADR-15](docs/adr/ADR-15-en-karta-en-sida.md).
 
-### Layout och sidfot (ADR-13)
+### Layout och sidfot (ADR-13, ADR-21)
 
 Sidan är ett app-skal: topbar, karta + panel och sidfot fyller exakt vyporten och dokumentet
-scrollar aldrig — bara panelens innehåll. På mobil är panelen en bottom sheet (peek/half/full)
-och sidfoten flyttas in sist i sheeten. Sidfoten anger för varje uppgift **varifrån** den kommer,
+scrollar aldrig — bara panelens innehåll. Panelen har flikarna **Badplatser** och **Parker** och är
+**stängd från början**; flikraden vid kartans högra kant öppnar och stänger den. På desktop är öppen
+panel en kolumn till höger, på mobil en bottom sheet (halv/hel), och sidfoten flyttas in sist i den.
+Ett klick på kartan ger ett enda urval — badplats, park eller ingenting (`src/map/picker.ts`). Sidfoten anger för varje uppgift **varifrån** den kommer,
 **hur** den hämtas (självhostad fil, statisk fil eller live via `/api/...` genom proxyn) och
 **hur färsk** den är; kartutsnittets datum injiceras från `data/derived/manifest.json` vid bygge.
 Menyn har två poster: **Karta** och **Om**. `Om projektet`, `Källor och licenser` och `Integritet`
@@ -170,19 +191,21 @@ src/                    Klient (Vite + TypeScript, vanilla)
   geo/olProjections.ts  Registrerar EPSG:3006 i OpenLayers
   i18n/                 Svensk textkatalog utan runtime-bibliotek (ADR-15)
   bad/                  Badplatser: datamodell, kartlager, panel (Kärnfunktion B)
+  park/                 Topp 10 parker: datamodell, kartlager, panel (Kärnfunktion A, ADR-21)
   lm/                   Lantmäteriets tjänster i klienten (höjd via /api/hojd)
   sidor/                Om projektet, Källor och licenser, Integritet — innehåll som data (lazy, ADR-19)
   sok/                  Ortnamnssök: sökruta (kritisk väg) + motor och index (lazy, FK-32)
-  map/                  Kartkärna, bakgrundskartor med fallback, PMTiles-läsare/-källa, egna kontroller
+  map/                  Kartkärna, bakgrundskartor med fallback, PMTiles-läsare/-källa, egna kontroller,
+                        picker.ts — ett urval per klick för båda kartmotorerna (ADR-21)
   net/                  fetch med timeout/omförsök (IK-06, IK-07)
-  origo/                Origo-konfiguration, lazy bootstrap och höjdverktyg (ADR-11/15)
-  ui/                   Banners, bottom sheet, panelens in-/utfällning, verktygsväxlaren, sidlänkarna (ADR-13/15/19)
+  origo/                Origo-konfiguration, lazy bootstrap, höjdverktyg och mätkroken (ADR-11/15/20)
+  ui/                   Banners, panelen med flikar (panelTabs), väder, verktygsväxlaren, sidlänkarna (ADR-13/15/19/21)
 shared/                 Ren logik utan DOM/OL — delas av klient, edge och test
   geo/crs.ts            SWEREF 99 TM-definitionen och utbredningen (ren data, inga beroenden);
                         WGS 84 och 3857 finns bara som dataformat respektive spärr (ADR-18)
   geo/projDefs.ts       proj4-registrering och transformationer (Bilaga B.5)
   geo/lmTileGrid.ts     Lantmäteriets 3006-matris
-  geo/planar.ts         Planär längd + vitlistan över mätbara projektioner (utan beroenden)
+  geo/planar.ts         Planär längd och area + vitlistan — det verktygsläget mäter med (ADR-20)
   geo/measure.ts        Längdmätning planärt i 3006 eller geodetiskt, aldrig 3857 (NFK-12)
   geo/kommun.ts         Kommunkod, bbox, panoreringsbuffert (5 km)
   geo/kommunPolygon.ts  Kommungränsen som förenklad polygon + pointInKommun (genererad)
@@ -195,11 +218,11 @@ netlify/functions/      Edge-funktioner (Netlify Functions 2.0)
 netlify/rules.ts        Omdirigeringar och headers — skrivs som _redirects/_headers vid bygget (ADR-17)
 netlify/lib/            Testbar logik för funktionerna (hav.ts, smhi.ts, tilesGuard.ts, hojd.ts, upstream.ts)
 vite/                   Vite-plugin som kör edge-funktionerna i dev
-data/                   Kuraterad geodata (GeoJSON, EPSG:4326), SOURCES.md, derived/ (PMTiles, ej i git)
+data/                   Kuraterad geodata (GeoJSON, EPSG:4326), SOURCES.md, bad/, park/, derived/ (PMTiles, ej i git)
 public/vendor/          Vendorerade bibliotek (Origo, versionerad sökväg)
-docs/                   Kravspec, referenssystem, villkor, ADR-09–19, deploy/ (IIS-mall)
+docs/                   Kravspec (v1.1), referenssystem, villkor, ADR-09–21, deploy/ (IIS-mall)
 scripts/                Byggkontroller, hämtning av kartdata
-tools/                  Offline-bearbetning (Python): GeoPackage → PMTiles, FTP-urval; Origo-bygge
+tools/                  Offline-bearbetning (Python): GeoPackage → PMTiles, badplatser, parker; Origo-bygge + patchar
 ```
 
 ## Arkitektur i korthet

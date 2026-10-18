@@ -71,12 +71,24 @@ fortfarande gäller, inklusive att implementationen kastar vid försök att mät
 
 ## Mätning i verktygsläget (Origo)
 
-Origos mätkontroll använder `ol/sphere` (`getLength`/`getArea` med kartans projektion): koordinaterna
-transformeras från EPSG:3006 till lon/lat och avståndet beräknas geodetiskt på en sfär med
-R = 6 371 008,8 m — aldrig planärt i Web Mercator (NFK-12). Skillnaden mot GRS80-ellipsoiden är på
-Norrköpings latitud som störst ≈ 0,35 % (öst–västliga sträckor; krökningsradien i primvertikalen är
-≈ 6 393 km) och ≈ 0,12 % för nord–sydliga. Det ligger inom TK-03:s krav (1 000 ± 5 m), men vår egen
-`shared/geo/measure.ts` (Vincenty på GRS80) är referensen om skillnaden någon gång blir avgörande.
+**Sedan 2026-10-18 mäter verktygsläget planärt i SWEREF 99 TM med sajtens egen kod** (ADR-20).
+Origo är byggt med en patch som låter dess fyra mätställen fråga `globalThis.__ORIGO_MEASURE__`;
+appen sätter den till `planarLengthOf`/`planarAreaOf` i `shared/geo/planar.ts` — samma funktioner
+som testerna prövar. Kontrollsträckan på 1 000 m mäts som 999,66 m, och en kontrollpolygon på
+1 km² som −0,0685 % mot PROJ:s geodetiska referens 1 000 685,314 m².
+
+Före dess använde Origo `ol/sphere`: koordinaterna räknades om till lon/lat och avståndet på en sfär
+med R = 6 371 008,8 m. Aldrig Web Mercator (NFK-12), men på Norrköpings latitud (58,59° N):
+
+| Riktning | 1 000 m mättes som | Avvikelse |
+|---|---|---|
+| Öst–väst (sfären mot primvertikalens krökningsradie ≈ 6 393,7 km) | 996,44 m | −0,356 % |
+| Nord–syd (sfären mot meridianens krökningsradie ≈ 6 382,1 km) | 998,27 m | −0,173 % |
+| Area | | −0,53 % |
+
+Det klarade FK-23 och TK-03:s ±5 m, men inte projektmål M5 (≤ 1 m per km). Den här texten sade
+tidigare att skillnaden låg inom kraven — vilket stämde för de kraven men missade M5, och testerna
+prövade då kod som appen inte använde.
 
 Koordinatavläsningen i Origo (position-kontrollen) visar sedan 2026-09-23 enbart SWEREF 99 TM
 (ADR-18) och använder samma proj4-sträng som klienten, så kartan och verktygen kan inte visa olika

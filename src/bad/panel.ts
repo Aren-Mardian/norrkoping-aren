@@ -7,15 +7,9 @@
  * Ingen mallmotor: små render-funktioner som bygger DOM med textContent (ingen innerHTML från data).
  */
 import { type StatusLevel, STALE_AFTER_HOURS } from '../../shared/bad/status.ts';
-import { VADER_URL } from '../config/site.ts';
 import { LOCALE, t } from '../i18n/index.ts';
-import { fetchJson } from '../net/fetchJson.ts';
+import { appendWeather } from '../ui/weather.ts';
 import { type BadData, type Badplats, type Filter, applyFilter, isBathingSeason, sortSites } from './model.ts';
-
-interface Forecast {
-  referenceTime: string | null;
-  hours: Array<{ time: string; tempC: number | null; windMs: number | null; gustMs: number | null; precipMm: number | null; precipProb: number | null; symbol: number | null }>;
-}
 
 export interface PanelHandlers {
   onSelect(id: string | null): void;
@@ -46,10 +40,6 @@ function fmtDate(iso: string | null | undefined): string {
   if (!iso) return '–';
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-function fmtTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
 }
 
 function pill(level: StatusLevel, label: string): HTMLElement {
@@ -191,7 +181,7 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
     syncVisibility();
   }
 
-  async function renderDetail(site: Badplats): Promise<void> {
+  function renderDetail(site: Badplats): void {
     weatherAbort?.abort();
     weatherAbort = new AbortController();
     detail.replaceChildren();
@@ -234,38 +224,10 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
       detail.appendChild(el('p', 'detail__rationale', site.props.top3Rationale.sv));
     }
 
-    // Väder (FK-18): hämtas först här — inte för alla 19 på en gång.
-    const weather = el('section', 'weather');
-    weather.appendChild(el('h4', 'weather__title', t('bad.weather.title')));
-    const body = el('p', 'weather__body', t('bad.weather.loading'));
-    weather.appendChild(body);
-    detail.appendChild(weather);
-    try {
-      const f = await fetchJson<Forecast>(`${VADER_URL}?lat=${site.lonLat[1].toFixed(2)}&lon=${site.lonLat[0].toFixed(2)}`, { signal: weatherAbort.signal, retries: 1 });
-      const now = f.hours[0];
-      if (!now) throw new Error('tom prognos');
-      body.replaceChildren();
-      const parts: string[] = [];
-      if (now.symbol) parts.push(t(`bad.weather.symbol.${now.symbol}`));
-      if (now.tempC !== null) parts.push(`${Math.round(now.tempC)} °C`);
-      if (now.windMs !== null) parts.push(`${t('bad.weather.wind')} ${Math.round(now.windMs)} m/s${now.gustMs !== null ? ` (${Math.round(now.gustMs)})` : ''}`);
-      if (now.precipProb !== null) parts.push(`${t('bad.weather.rain')} ${Math.round(now.precipProb)} %`);
-      body.appendChild(el('span', 'weather__now', parts.join(' · ')));
-      const strip = el('ul', 'weather__hours');
-      for (const h of f.hours.slice(1, 7)) {
-        const li = el('li');
-        li.appendChild(el('span', 'weather__h', fmtTime(h.time)));
-        li.appendChild(el('span', 'weather__t', h.tempC === null ? '–' : `${Math.round(h.tempC)}°`));
-        li.appendChild(el('span', 'weather__p', h.precipProb === null ? '' : `${Math.round(h.precipProb)} %`));
-        strip.appendChild(li);
-      }
-      weather.appendChild(strip);
-      weather.appendChild(el('p', 'weather__meta', `${t('bad.weather.source')}${f.referenceTime ? ` · ${t('bad.weather.issued')} ${fmtTime(f.referenceTime)}` : ''}`));
-    } catch (err) {
-      if (weatherAbort.signal.aborted) return;
-      // NFK-25: dölj modulen utan layoutförskjutning i listan — sektionen är sist.
-      weather.remove();
-    }
+    // Väder (FK-18): hämtas först här — inte för alla 19 på en gång. Egen plats före källraden.
+    const weatherSlot = el('div', 'detail__weather');
+    detail.appendChild(weatherSlot);
+    void appendWeather(weatherSlot, site.lonLat, weatherAbort.signal);
 
     const src = el('p', 'detail__source', `${t('bad.source')} (${t('bad.source.how')}) · ${t('bad.detail.provenance')} ${fmtDate(site.props.provenance.updated)}`);
     detail.appendChild(src);
@@ -290,7 +252,7 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
       for (const node of root.querySelectorAll<HTMLElement>('.beach')) node.classList.toggle('is-selected', node.dataset['id'] === id);
       const site = selectedSite();
       if (site) {
-        void renderDetail(site);
+        renderDetail(site);
       } else {
         weatherAbort?.abort();
         detail.replaceChildren();

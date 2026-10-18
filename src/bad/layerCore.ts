@@ -8,6 +8,9 @@
  *
  * Koordinaterna kommer färdiga i EPSG:3006 — transformen görs en gång av anroparen, så den här
  * modulen behöver varken proj4 eller projektionsregistret.
+ *
+ * Lagret lyssnar inte själv på klick: det gör `map/picker.ts`, som frågar bad- och parklagret i
+ * ritordning och ger ett enda urval per klick (ADR-21).
  */
 import type { StatusLevel } from '../../shared/bad/status.ts';
 import type { Badplats } from './model.ts';
@@ -31,13 +34,6 @@ export interface OlLayerLike {
   changed(): void;
 }
 export interface OlMapLike {
-  on(type: 'singleclick' | 'pointermove', listener: (e: { pixel: number[]; dragging?: boolean }) => void): void;
-  forEachFeatureAtPixel(
-    pixel: number[],
-    callback: (f: OlFeatureLike) => OlFeatureLike,
-    options: { layerFilter(l: unknown): boolean; hitTolerance: number },
-  ): OlFeatureLike | undefined;
-  getTargetElement(): HTMLElement;
   addLayer(layer: unknown): void;
   removeLayer(layer: unknown): void;
 }
@@ -60,10 +56,8 @@ export interface BadLayerCore {
   setSites(sites: ReadonlyArray<{ site: Badplats; xy: number[] }>): void;
   setSelected(id: string | null): void;
   setHover(id: string | null): void;
-  onSelect(cb: (id: string | null) => void): void;
-  onHover(cb: (id: string | null) => void): void;
   getCoordinates(id: string): number[] | undefined;
-  /** Tar bort lagret och dess lyssnare från kartan. */
+  /** Tar bort lagret från kartan. */
   destroy(): void;
 }
 
@@ -75,8 +69,6 @@ export function createBadLayerCore(ol: OlKit, map: OlMapLike): BadLayerCore {
   const source = new ol.VectorSource();
   let selectedId: string | null = null;
   let hoverId: string | null = null;
-  const selectListeners: Array<(id: string | null) => void> = [];
-  const hoverListeners: Array<(id: string | null) => void> = [];
   const styleCache = new Map<string, unknown[]>();
 
   function styleFor(feature: OlFeatureLike): unknown[] {
@@ -149,23 +141,6 @@ export function createBadLayerCore(ol: OlKit, map: OlMapLike): BadLayerCore {
   });
   map.addLayer(layer);
 
-  // Klick → välj; klick utanför → avmarkera. hitTolerance ger ≥ 44 px träffyta (NFK-10).
-  const onClick = (evt: { pixel: number[] }): void => {
-    const hit = map.forEachFeatureAtPixel(evt.pixel, (f) => f, { layerFilter: (l) => l === layer, hitTolerance: 12 });
-    const id = hit ? String(hit.getId()) : null;
-    for (const cb of selectListeners) cb(id);
-  };
-  const onMove = (evt: { pixel: number[]; dragging?: boolean }): void => {
-    if (evt.dragging) return;
-    const hit = map.forEachFeatureAtPixel(evt.pixel, (f) => f, { layerFilter: (l) => l === layer, hitTolerance: 8 });
-    const id = hit ? String(hit.getId()) : null;
-    if (id === hoverId) return;
-    map.getTargetElement().style.cursor = id ? 'pointer' : '';
-    for (const cb of hoverListeners) cb(id);
-  };
-  map.on('singleclick', onClick);
-  map.on('pointermove', onMove);
-
   return {
     layer,
     setSites(sites) {
@@ -190,19 +165,11 @@ export function createBadLayerCore(ol: OlKit, map: OlMapLike): BadLayerCore {
       hoverId = id;
       layer.changed();
     },
-    onSelect(cb) {
-      selectListeners.push(cb);
-    },
-    onHover(cb) {
-      hoverListeners.push(cb);
-    },
     getCoordinates(id) {
       return source.getFeatureById(id)?.getGeometry()?.getCoordinates();
     },
     destroy() {
       map.removeLayer(layer);
-      selectListeners.length = 0;
-      hoverListeners.length = 0;
     },
   };
 }

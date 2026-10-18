@@ -1,0 +1,98 @@
+Mätning via värdsidans egen mätfunktion (Norrköpingskartan, ADR-20)
+
+Origo räknar längd och area med ol/sphere — på en sfär med radien 6 371 008,8 m. I
+Norrköpings latitud blir 1 000 m öst–väst 996,44 m (−0,36 %) och area −0,53 %. Det klarar
+kravspecens procentgränser (FK-23, FK-24) men inte projektmål M5 (≤ 1 m per 1 000 m).
+
+Patchen låter Origos fyra mätställen — measure-kontrollens etiketter och segment
+(style/drawstyles.js), geom.length/geom.area (geometry/getlength.js, geometry/getarea.js)
+och urvalslistans aggregat (selectionmanager.js) — fråga globalThis.__ORIGO_MEASURE__
+först. Svarar kroken inte med ett ändligt tal räknar Origo exakt som förut.
+
+Appen sätter kroken i src/origo/measureHook.ts till shared/geo/planar.ts, så mätningen i
+verktygsläget är samma kod som TK-03 testar.
+
+Tillämpas av tools/build-origo.mjs efter klonen och före bygget.
+---
+diff --git a/src/geometry/getarea.js b/src/geometry/getarea.js
+index 90ed9af..b42d729 100644
+--- a/src/geometry/getarea.js
++++ b/src/geometry/getarea.js
+@@ -1,4 +1,4 @@
+-import { getArea as olGetArea } from 'ol/sphere';
++import { getArea as olGetArea } from './measurehook';
+ import formatAreaString from '../utils/formatareastring';
+ 
+ export default function getArea(geometryIn, decimals, map, localization) {
+diff --git a/src/geometry/getlength.js b/src/geometry/getlength.js
+index 3fbf876..315b2c6 100644
+--- a/src/geometry/getlength.js
++++ b/src/geometry/getlength.js
+@@ -1,4 +1,4 @@
+-import { getLength as olGetLength } from 'ol/sphere';
++import { getLength as olGetLength } from './measurehook';
+ import formatLengthString from '../utils/formatlengthstring';
+ 
+ export default function getLength(geometryIn, decimals, map, localization) {
+diff --git a/src/geometry/measurehook.js b/src/geometry/measurehook.js
+new file mode 100644
+index 0000000..026da6f
+--- /dev/null
++++ b/src/geometry/measurehook.js
+@@ -0,0 +1,32 @@
++/**
++ * Norrköpingskartan-patch (tools/origo-patches/0001): mätning via värdsidans egen mätfunktion.
++ *
++ * Origo räknar längd och area med ol/sphere, alltså på en sfär. Värdsidan kan sätta
++ * globalThis.__ORIGO_MEASURE__ = { length(geometry, projection), area(geometry, projection) }
++ * för att mäta på sitt eget sätt — i Norrköpingskartans fall planärt i SWEREF 99 TM.
++ * Returnerar kroken något annat än ett ändligt tal räknar Origo precis som förut, så utan krok
++ * är beteendet oförändrat.
++ */
++import { getArea as sphereArea, getLength as sphereLength } from 'ol/sphere';
++
++function override() {
++  return typeof globalThis !== 'undefined' ? globalThis.__ORIGO_MEASURE__ : undefined;
++}
++
++function fromHook(fn, geometry, options) {
++  if (typeof fn !== 'function') return undefined;
++  const value = fn(geometry, options ? options.projection : undefined);
++  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
++}
++
++export function getLength(geometry, options) {
++  const hook = override();
++  const value = hook ? fromHook(hook.length, geometry, options) : undefined;
++  return value !== undefined ? value : sphereLength(geometry, options);
++}
++
++export function getArea(geometry, options) {
++  const hook = override();
++  const value = hook ? fromHook(hook.area, geometry, options) : undefined;
++  return value !== undefined ? value : sphereArea(geometry, options);
++}
+diff --git a/src/selectionmanager.js b/src/selectionmanager.js
+index 6aa2fe5..a7eab1f 100644
+--- a/src/selectionmanager.js
++++ b/src/selectionmanager.js
+@@ -1,5 +1,5 @@
+ import Collection from 'ol/Collection';
+-import { getArea, getLength } from 'ol/sphere';
++import { getArea, getLength } from './geometry/measurehook';
+ import { Component } from './ui';
+ import featurelayer from './featurelayer';
+ import infowindowManagerV1 from './infowindow';
+diff --git a/src/style/drawstyles.js b/src/style/drawstyles.js
+index 06d92c3..71d0e56 100644
+--- a/src/style/drawstyles.js
++++ b/src/style/drawstyles.js
+@@ -7,7 +7,7 @@ import {
+   Style,
+   Text
+ } from 'ol/style';
+-import { getArea, getLength } from 'ol/sphere';
++import { getArea, getLength } from '../geometry/measurehook';
+ import { LineString, MultiPoint, Point } from 'ol/geom';
+ 
+ function isValidRgbaString(colorString) {

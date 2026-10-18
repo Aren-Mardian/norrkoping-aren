@@ -2,6 +2,9 @@
 
 **Status:** Beslutad 2026-09-23 på beställarens begäran. Ändrar ADR-09 (utsnittets detaljnivå) och
 kravspecens FK-26 (koordinatavläsning i flera system).
+**Rättelse 2026-10-18, se [ADR-20](ADR-20-matning-via-egen-kod.md):** konsekvensen "mätnoggrannhet
+oförändrad, −0,034 %" stämde för sajtens planära kod men inte för verktygsläget, där Origo mätte på
+en sfär (−0,36 % öst–väst). Sedan ADR-20 mäter även verktygsläget planärt i SWEREF 99 TM.
 
 ## Kontext
 

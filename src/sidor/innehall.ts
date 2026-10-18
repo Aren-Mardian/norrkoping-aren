@@ -51,6 +51,7 @@ const om: Sida = {
       items: [
         'Lantmäteriets topografiska karta över hela kommunen, i källans egen upplösning 0,5 m/px.',
         'Kommunens 19 badplatser med badvattenstatus, senaste provsvar och eventuell avrådan från Havs- och vattenmyndigheten, samt väderprognos från SMHI.',
+        `Topp 10 parker bland ${__PARKER_FACTS__.candidates} i kommunen, rankade efter utbud, storlek, kändhet och närhet till kollektivtrafik — med metoden redovisad.`,
         'Historiska flygbilder från 1960 och 1975.',
         `Sökning bland ${__ORTNAMN_FACTS__.count} ortnamn inom kommunen, med koordinater i SWEREF 99 TM och markhöjd i RH 2000.`,
         'Verktyg för att mäta, rita, läsa koordinater, skriva ut och dela en vy.',
@@ -78,7 +79,10 @@ const om: Sida = {
           'Levande uppgifter',
           'Badvattenstatus, väder, markhöjd och flygbilder hämtas genom sajtens egen proxy. Uppgifterna når aldrig din webbläsare direkt från källan, och källan får aldrig se dig.',
         ],
-        ['Verktyg', 'Origo 2.10.0, som laddas in i samma karta först när du trycker på Verktyg — aldrig innan.'],
+        [
+          'Verktyg',
+          'Origo 2.10.0, som laddas in i samma karta först när du trycker på Verktyg — aldrig innan. Mätverktyget räknar planärt i SWEREF 99 TM med sajtens egen, testade kod: 1 000 m mäts som 999,66 m.',
+        ],
         ['Drift', 'Statiska filer plus fyra små serverfunktioner. Ingen databas, ingen inloggning, inga kakor.'],
       ],
     },
@@ -172,10 +176,16 @@ const kallor: Sida = {
           'Grunddata som statisk fil (19 badplatser), status live genom proxyn med en timmes cache.',
         ],
         [
+          'Parker',
+          'OpenStreetMap via Overpass API; Wikidata; Wikipedia',
+          'ODbL 1.0 (data), CC0 (Wikidata), CC BY-SA 4.0 (text)',
+          `Statisk fil, sammanställd ${__PARKER_FACTS__.date} av tools/parker_osm.py: parkernas ytor, utbud och närmaste hållplats ur OpenStreetMap, beskrivning och sidvisningar ur Wikipedia.`,
+        ],
+        [
           'Väder',
           'SMHI — meteorologisk prognos, punktprognos',
           'CC BY 4.0',
-          'Live genom proxyn när du öppnar en badplats. Koordinaterna avrundas först till 2 decimaler.',
+          'Live genom proxyn när du öppnar en badplats eller park. Koordinaterna avrundas först till 2 decimaler.',
         ],
         [
           'Reservkarta',
@@ -201,6 +211,8 @@ const kallor: Sida = {
         ['Kommungräns', '© Lantmäteriet, Kommun, län och rike'],
         ['Flygbild', '© Lantmäteriet, historiska ortofoton 1960 / 1975'],
         ['Badplatser och status', 'Källa: Havs- och vattenmyndigheten'],
+        ['Parker', 'Parker: © OpenStreetMap-bidragsgivare, ODbL'],
+        ['Parkernas beskrivningar', 'Ur Wikipedia: artikelns namn, CC BY-SA 4.0 — vid varje text'],
         ['Väder', 'Källa: SMHI, med prognosens utgivningstid'],
         ['Reservkarta', '© OpenStreetMap-bidragsgivare'],
       ],
@@ -213,7 +225,9 @@ const kallor: Sida = {
         'oförändrade ur Lantmäteriets fil, utan omkodning, så ingen kvalitet går förlorad. Kommungränsen är ' +
         'förenklad till ungefär 2 meters tolerans. Ortnamnen är filtrerade till kommunen, omprojicerade till ' +
         'SWEREF 99 TM och sammanslagna där flera namn beskriver samma plats. Badplatsernas rangordning räknas ' +
-        'fram ur provsvar och algobservationer de senaste fem åren enligt en viktning som står i kartan.',
+        'fram ur provsvar och algobservationer de senaste fem åren enligt en viktning som står i kartan. ' +
+        'Parkerna är OpenStreetMaps parker med namn och minst 0,5 hektar; delytor av samma park slås ihop, och ' +
+        'ytor och avstånd räknas planärt i SWEREF 99 TM. Rankningens vikter står i fliken Parker.',
     },
     {
       t: 'p',
@@ -227,7 +241,7 @@ const kallor: Sida = {
       head: ['Bibliotek', 'Roll', 'Licens'],
       rows: [
         ['OpenLayers 10', 'Kartmotorn', 'BSD 2-clause'],
-        ['Origo 2.10.0', 'Verktygsläget — mät, rita, skriv ut, dela', 'BSD 2-clause'],
+        ['Origo 2.10.0', 'Verktygsläget — mät, rita, skriv ut, dela. Byggd med en patch så att mätningen går via sajtens kod', 'BSD 2-clause'],
         ['proj4js', 'Transformation mellan referenssystem', 'MIT'],
         ['PMTiles', 'Läser den självhostade kartfilen med Range-anrop', 'BSD 3-clause'],
       ],

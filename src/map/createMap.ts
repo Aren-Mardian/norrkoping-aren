@@ -29,6 +29,11 @@ export interface AppMap {
    * centreras i den synliga delen.
    */
   zoomTo(center: number[], zoom: number, bottomInsetPx?: number): void;
+  /**
+   * Passar in en utbredning [minX, minY, maxX, maxY] i EPSG:3006 — en park ryms hel, oavsett
+   * storlek. `bottomInsetPx` som i zoomTo. Aldrig närmare än LM-nivå 13 (0,5 m/px).
+   */
+  fitTo(extent: number[], bottomInsetPx?: number): void;
   /** Aktuell vy — lämnas över till verktygsläget vid växling (ADR-15). */
   getView(): { center: number[]; zoom: number };
   /** Tar tillbaka en vy från verktygsläget utan animering. */
@@ -139,11 +144,22 @@ export function createMap(target: HTMLElement): AppMap {
     });
   };
 
+  const fitTo = (extent: number[], bottomInsetPx = 0): void => {
+    userHasInteracted = true;
+    // Marginal för sökrutan överst och flikraden till höger, så att ytan inte hamnar under dem.
+    view.fit(extent, {
+      padding: [72, 96, 72 + bottomInsetPx, 56],
+      maxZoom: 13, // 0,5 m/px — källans egen upplösning (ADR-18); närmare än så skalas bara upp
+      duration: prefersReducedMotion() ? 0 : 400,
+    });
+  };
+
   return {
     map,
     basemaps,
     resetView,
     zoomTo,
+    fitTo,
     getView: () => ({
       center: view.getCenter() ?? [0, 0],
       zoom: view.getZoom() ?? 5,

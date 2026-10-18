@@ -52,6 +52,13 @@ export function fillFooterFacts(): void {
   const kommun = document.getElementById('source-kommun');
   if (kommun) kommun.textContent = t('footer.src.kommun.body').replace('{date}', __KOMMUN_RETRIEVED__);
 
+  const parker = document.getElementById('source-parker');
+  if (parker) {
+    parker.textContent = t('footer.src.parker.body')
+      .replace('{date}', __PARKER_FACTS__.date)
+      .replace('{n}', __PARKER_FACTS__.candidates);
+  }
+
   const orto = document.getElementById('source-orto');
   if (orto && !LM_ENABLED) orto.textContent = `${t('footer.src.orto.body')} ${t('footer.src.orto.pending')}`;
 }

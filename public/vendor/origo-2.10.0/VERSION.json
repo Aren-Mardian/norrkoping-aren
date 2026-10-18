@@ -6,8 +6,14 @@
   "repository": "https://github.com/origo-map/origo.git",
   "license": "BSD-2-Clause",
   "openlayers": "^10.6.0",
-  "built": "2026-09-19",
+  "built": "2026-10-18",
   "builtWith": "node v22.13.1",
+  "patches": [
+    {
+      "file": "tools/origo-patches/0001-matning-via-appens-matfunktion.patch",
+      "sha256": "9e71776c6d8924d0dfb8e51e434b0ca0b504add08657302816a464c65905c06e"
+    }
+  ],
   "files": [
     "js/origo.min.js",
     "css/style.css",

@@ -72,53 +72,99 @@
           <button id="hojd-toggle" class="maptools__btn" type="button" aria-pressed="false" data-i18n="origo.hojd.button" hidden>Höjd</button>
         </div>
         <p id="tools-status" class="tools-status" role="status" aria-live="polite" hidden></p>
+
+        <!-- Flikraden vid kartans högra kant öppnar och stänger panelen (ADR-21). Panelen är
+             stängd från början, så kartan får hela ytan vid första besöket. -->
+        <nav class="rail" aria-label="Badplatser och parker" data-i18n-aria="rail.label">
+          <button class="rail__btn" type="button" data-rail-tab="bad" aria-controls="panel" aria-expanded="false">
+            <svg class="rail__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="6.5" r="3" fill="currentColor" />
+              <path d="M2.5 14.5c2.4-1.9 4.3-1.9 6.6 0s4.3 1.9 6.6 0 4.3-1.9 5.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M2.5 19c2.4-1.9 4.3-1.9 6.6 0s4.3 1.9 6.6 0 4.3-1.9 5.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+            </svg>
+            <span class="rail__label" data-i18n="panel.tab.bad">Badplatser</span>
+            <span id="rail-bad-count" class="rail__count" aria-hidden="true"></span>
+          </button>
+          <button class="rail__btn" type="button" data-rail-tab="park" aria-controls="panel" aria-expanded="false">
+            <svg class="rail__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 2.5 6 10.5h3l-4 5.5h14l-4-5.5h3z" fill="currentColor" />
+              <rect x="11" y="16" width="2" height="5.5" rx="1" fill="currentColor" />
+            </svg>
+            <span class="rail__label" data-i18n="panel.tab.park">Parker</span>
+            <span id="rail-park-count" class="rail__count" aria-hidden="true"></span>
+          </button>
+        </nav>
       </section>
 
-      <aside id="panel" class="panel" data-sheet="peek" aria-labelledby="panel-title">
+      <aside
+        id="panel"
+        class="panel"
+        data-open="false"
+        data-tab="bad"
+        data-sheet="half"
+        aria-label="Badplatser och parker"
+        data-i18n-aria="panel.label"
+        aria-hidden="true"
+        inert
+      >
+        <!-- Handtaget finns bara på mobil, där panelen är en bottom sheet (UX-03). -->
         <button
           id="panel-handle"
           class="panel__handle"
           type="button"
           aria-controls="panel-body"
           aria-expanded="false"
-          data-label-expand="Visa badplatser"
-          data-label-collapse="Fäll ihop panelen"
+          data-label-expand="Visa hela panelen"
+          data-label-collapse="Visa halva panelen"
           data-i18n-aria="panel.handleExpand"
         >
           <span class="panel__grip" aria-hidden="true"></span>
         </button>
-        <div class="panel__head">
-          <div class="panel__titles">
-            <h2 id="panel-title" data-i18n="panel.title">Badplatser</h2>
-            <span id="bad-count" class="panel__count"></span>
-            <!-- Fäller in hela panelen på desktop så att kartan får hela bredden (UX-01). -->
+        <div class="panel__bar">
+          <div class="panel__tabs" role="tablist" aria-label="Välj lista" data-i18n-aria="panel.tabsLabel">
+            <button id="tab-bad" class="panel__tab" type="button" role="tab" data-tab="bad" aria-selected="true" aria-controls="tabpanel-bad">
+              <span data-i18n="panel.tab.bad">Badplatser</span>
+            </button>
             <button
-              id="panel-collapse"
-              class="panel__collapse"
+              id="tab-park"
+              class="panel__tab"
               type="button"
-              aria-controls="panel"
-              aria-expanded="true"
-              data-i18n-aria="panel.collapse"
+              role="tab"
+              data-tab="park"
+              aria-selected="false"
+              aria-controls="tabpanel-park"
+              tabindex="-1"
             >
-              <span aria-hidden="true">›</span>
+              <span data-i18n="panel.tab.park">Parker</span>
             </button>
           </div>
-          <p id="bad-meta" class="panel__meta"></p>
-          <div id="bad-filter" class="chips" role="group" aria-label="Filtrera badplatser" data-i18n-aria="bad.filter.label"></div>
+          <button id="panel-close" class="panel__close" type="button" aria-label="Stäng panelen" data-i18n-aria="panel.close">
+            <span aria-hidden="true">✕</span>
+          </button>
         </div>
         <div id="panel-body" class="panel__body">
-          <section id="bad-top3" class="top3" aria-live="polite"></section>
-          <ol id="bad-list" class="beach-list"></ol>
-          <section id="bad-detail" class="detail" hidden></section>
-          <!-- På mobil flyttas sidfoten hit (slutet av panelens scrollyta) av src/main.ts. -->
+          <section id="tabpanel-bad" class="tabpanel" role="tabpanel" data-tab="bad" aria-labelledby="tab-bad">
+            <div class="tabpanel__head">
+              <h2 class="tabpanel__title"><span data-i18n="panel.tab.bad">Badplatser</span> <span id="bad-count" class="panel__count"></span></h2>
+              <p id="bad-meta" class="panel__meta"></p>
+              <div id="bad-filter" class="chips" role="group" aria-label="Filtrera badplatser" data-i18n-aria="bad.filter.label"></div>
+            </div>
+            <section id="bad-top3" class="top3" aria-live="polite"></section>
+            <ol id="bad-list" class="beach-list"></ol>
+            <section id="bad-detail" class="detail" hidden></section>
+          </section>
+          <section id="tabpanel-park" class="tabpanel" role="tabpanel" data-tab="park" aria-labelledby="tab-park" hidden>
+            <div class="tabpanel__head">
+              <h2 class="tabpanel__title"><span data-i18n="park.title">Topp 10 parker</span></h2>
+              <p id="park-meta" class="panel__meta"></p>
+            </div>
+            <div id="park-method" class="park-method"></div>
+            <ol id="park-list" class="park-list"></ol>
+            <section id="park-detail" class="detail" hidden></section>
+          </section>
+          <!-- På mobil flyttas sidfoten hit (slutet av panelens scrollyta) av src/ui/chrome.ts. -->
         </div>
       </aside>
-
-      <!-- Syns bara när panelen är infälld: vägen tillbaka. -->
-      <button id="panel-expand" class="panel-expand" type="button" aria-controls="panel" aria-expanded="false" hidden>
-        <span aria-hidden="true">‹</span>
-        <span data-i18n="panel.title">Badplatser</span>
-      </button>
     </main>
 
     <!--
@@ -130,7 +176,8 @@
         <summary class="sources__summary">
           <span class="sources__title" data-i18n="footer.title">Så hämtas informationen</span>
           <span class="sources__brief" data-i18n="footer.summary"
-            >SWEREF 99 TM · Karta 0,5 m/px: Lantmäteriet · Flygbild, höjd, ortnamn och kommungräns: Lantmäteriet · Badvatten: HaV · Väder: SMHI</span
+            >SWEREF 99 TM · Karta 0,5 m/px: Lantmäteriet · Flygbild, höjd, ortnamn och kommungräns: Lantmäteriet · Badvatten: HaV · Parker:
+            OpenStreetMap, Wikipedia · Väder: SMHI</span
           >
         </summary>
         <div class="sources__body">
@@ -147,10 +194,18 @@
               </dd>
             </div>
             <div class="sources__item">
+              <dt data-i18n="footer.src.parker.name">Topp 10 parker</dt>
+              <dd id="source-parker" data-i18n="footer.src.parker.body">
+                OpenStreetMap via Overpass API (ODbL 1.0): parkernas ytor, vad som finns i dem och närmaste hållplats. Wikidata (CC0) och
+                Wikipedia (CC BY-SA 4.0): artikel, beskrivning och sidvisningar. Sammanställt offline till en statisk fil — din webbläsare
+                anropar ingen av tjänsterna.
+              </dd>
+            </div>
+            <div class="sources__item">
               <dt data-i18n="footer.src.vader.name">Väder</dt>
               <dd data-i18n="footer.src.vader.body">
-                SMHI, meteorologisk prognos (API snow1g), licens CC BY 4.0. Hämtas via /api/vader när du öppnar en badplats; prognosens
-                utgivningstid visas.
+                SMHI, meteorologisk prognos (API snow1g), licens CC BY 4.0. Hämtas via /api/vader när du öppnar en badplats eller park;
+                prognosens utgivningstid visas.
               </dd>
             </div>
             <div class="sources__item">
@@ -170,8 +225,8 @@
             <div class="sources__item">
               <dt data-i18n="footer.src.hojd.name">Markhöjd</dt>
               <dd data-i18n="footer.src.hojd.body">
-                Lantmäteriet, Markhöjd Direkt (CC BY 4.0). Höjden hämtas live via /api/hojd när du väljer en plats eller mäter i Origo;
-                höjdsystem RH 2000.
+                Lantmäteriet, Markhöjd Direkt (CC BY 4.0). Höjden hämtas live via /api/hojd, en punkt per anrop och bara innanför
+                kommungränsen; höjdsystem RH 2000.
               </dd>
             </div>
             <div class="sources__item">
@@ -191,7 +246,7 @@
               <dt data-i18n="footer.src.verktyg.name">Kartmotor och verktyg</dt>
               <dd data-i18n="footer.src.verktyg.body">
                 OpenLayers och Origo 2.10.0 (BSD 2-clause), självhostade. Allt — visning, koordinatavläsning och mätning — sker i
-                SWEREF 99 TM (EPSG:3006), aldrig i Web Mercator.
+                SWEREF 99 TM (EPSG:3006), aldrig i Web Mercator. Längd och area räknas planärt av sajtens egen, testade kod.
               </dd>
             </div>
           </dl>

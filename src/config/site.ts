@@ -28,6 +28,9 @@ export const TOPO_PMTILES_URL = `${BASE}data/derived/topowebb-farg.pmtiles`;
 /** Kommungräns (GeoJSON, EPSG:4326). */
 export const KOMMUNGRANS_URL = `${BASE}data/derived/kommungrans.geojson`;
 
+/** Topp 10 parker, statisk grunddata byggd av tools/parker_osm.py (ADR-21). */
+export const PARKER_URL = `${BASE}data/park/parker.geojson`;
+
 /** Badplatser, statisk grunddata (kravspec §6.3). */
 export const BADPLATSER_URL = `${BASE}data/bad/badplatser.geojson`;
 

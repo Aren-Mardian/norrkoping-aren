@@ -1,0 +1,2 @@
+# Patchar till Origo ska tillämpas byte för byte av git apply — ingen radslutsomvandling.
+tools/origo-patches/*.patch text eol=lf

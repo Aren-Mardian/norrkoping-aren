@@ -132,6 +132,23 @@ Två källor under övergångsperioden:
 - **terms:** Höjdsystem RH 2000. En punkt per anrop (GET), och bara punkter innanför kommungränsen —
   batchläget försvann med höjdprofilen (ADR-16). Klick utanför gränsen ger inget anrop alls (NFK-18).
 
+### parker — Topp 10 parker (GeoJSON, EPSG:4326, ADR-21)
+
+- **license:** ODbL 1.0 för databasen — `data/park/LICENSE-ODbL` ligger bredvid filen (JK-03).
+  Utdragen ur Wikipedia (`properties.wikipedia.extract`) är CC BY-SA 4.0 och bär källa och länk.
+- **licenseUrl:** <https://opendatacommons.org/licenses/odbl/1-0/>
+- **attribution:** `Parker: © OpenStreetMap-bidragsgivare, ODbL` (länkad till openstreetmap.org/copyright) i kartans
+  attributionsrad så länge parklagret syns; `Ur Wikipedia: <titel> · CC BY-SA 4.0` vid varje beskrivning (Bilaga C).
+- **retrieved:** se filens `retrieved`; byggd 2026-10-18 med `tools/parker_osm.py`.
+- **källor:** OpenStreetMap via Overpass API (`leisure=park`, utbud i parken, hållplatser) · svenska Wikipedia via
+  MediaWiki API (vilken artikel som handlar om parken) · Wikidata `wbgetentities` (kommuntillhörighet) · Wikimedia
+  REST (sidvisningar 12 hela månader, sammanfattning). Besökaren anropar ingen av dem — filen är statisk.
+- **terms:** Definition, vikter, kategorier, kandidater (20), uteslutna (naturreservat) och de närmast utanför topp 10
+  står i filens `method` och `runnersUp`. Ytor och avstånd planärt i SWEREF 99 TM. Lägesosäkerhet ±5 m. Google används
+  inte (JK-05). Wikidatas SPARQL-tjänst används inte, eftersom den gav timeout (ADR-21).
+- **datakvalitet:** följer OpenStreetMap. Djuröns naturreservat är taggat `leisure=park` (Parks On The Air) och utesluts;
+  Himmelstalund är en stadsdel med idrottsområde i OSM, inte en park.
+
 ### osm — OpenStreetMap standard tiles (fallback, EPSG:3857)
 
 - **license:** ODbL 1.0 (data), tile-bilderna enligt OSMF:s Tile Usage Policy
@@ -175,6 +192,10 @@ Alla sju gränssnitt testades med appkontots HTTP Basic. Fullständigt beslut i
   polygonen i `shared/geo/kommunPolygon.ts`, inte mot bbox:en (ADR-16, NFK-18)
 
 ## Programvara med attributionskrav
+
+> **Origo byggs med en patch** (`tools/origo-patches/0001-matning-via-appens-matfunktion.patch`, ADR-20) så att
+> mätningen går genom sajtens egen kod. Patchen och dess SHA-256 står i `public/vendor/origo-2.10.0/VERSION.json`.
+> Origos BSD 2-clause-licens gäller oförändrad; patchen är under projektets MIT-licens.
 
 | Komponent | Version | Licens | Var | Attribution |
 |---|---|---|---|---|

@@ -31,8 +31,8 @@ Rutorna kopieras oförändrade; ingen GDAL behövs.
    tools/.venv/Scripts/python tools/extract_topowebb.py --gpkg D:/lantmateriet/6104864_234624.gpkg --out data/derived/topowebb-farg.pmtiles --zmax 11 --dry-run
    ```
 
-3. Kör på riktigt (standardvärdena: kommungränsen +25/10/3 km per nivåintervall till 2 m/px,
-   centralorten till 1 m/px, innerstaden till 0,5 m/px — ~250 MB, ~15 s):
+3. Kör på riktigt (standardvärdena sedan ADR-18: hela kommunen i källans egen upplösning 0,5 m/px,
+   översiktsnivåerna med 5 km buffert — ~665 MB, ~70 s):
 
    ```bash
    tools/.venv/Scripts/python tools/extract_topowebb.py --gpkg D:/lantmateriet/6104864_234624.gpkg --out data/derived/topowebb-farg.pmtiles
@@ -48,6 +48,20 @@ PMTiles-nivå = LM-nivå + 2 (metadata `lm_zoom_offset`); se docstringen i scrip
 `data/derived/kommungrans.geojson`. Den OSM-baserade interimsvägen (`kommungrans_osm.py`) togs bort
 2026-09-23 när Lantmäteriets polygon var på plats — finns i git-historiken om den behövs igen.
 
+## Topp 10 parker
+
+`parker_osm.py` bygger `data/park/parker.geojson` från OpenStreetMap (Overpass API), svenska
+Wikipedia (MediaWiki API) och Wikimedia REST. Definition, viktning och reglerna för koppling till
+Wikipedia står i scriptets docstring och i ADR-21.
+
+```bash
+tools/.venv/Scripts/python tools/parker_osm.py
+```
+
+Svaren sparas per dag i `tools/.cache/parker/` (git-ignorerad). Verktyget respekterar `Retry-After`
+— Overpass och Wikidata begränsar tunga klienter, och huvudinstansen av Overpass kan vara
+fullbelastad i perioder. Kör om nästa dag om något API inte svarar.
+
 ## Origo (verktygsläget)
 
 `build-origo.mjs` klonar en taggad Origo-version, bygger den med webpack och vendorerar exakt de
@@ -58,6 +72,11 @@ Node-script, ingen Python:
 node tools/build-origo.mjs            # v2.10.0
 node tools/build-origo.mjs v2.11.0    # annan tagg
 ```
+
+Patcharna i `origo-patches/` tillämpas i namnordning efter klonen och före bygget, med
+`git apply --check` först — en patch som inte går rent stoppar bygget. Varje patchs SHA-256 skrivs
+i `VERSION.json`, och `src/origo/measureHook.test.ts` jämför den med filen på disk. Patchfilerna är
+LF enligt `.gitattributes`. I dag finns en: `0001` låter mätningen gå via sajtens kod (ADR-20).
 
 Efter byte av version: uppdatera `ORIGO_VERSION` i `src/origo/origoConfig.ts` och sökvägarna i
 `origo/index.html`, kör `npm run check`, och verifiera CSP:n (ADR-11).

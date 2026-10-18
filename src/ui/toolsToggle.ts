@@ -7,24 +7,31 @@
  * vyn tillbaka till vår karta, så att man står kvar där man var.
  *
  * Modulen är det enda stället som vet vilken motor som är aktiv; resten av appen anropar
- * `zoomTo`, `setSites`, `setSelected` och `setHover` utan att bry sig.
+ * `zoomTo`, `fitTo`, `setSites`, `setParks`, `setSelected` och `setHover` utan att bry sig.
  */
 import type { AppMap } from '../map/createMap.ts';
+import type { Selection } from '../map/picker.ts';
 import { t } from '../i18n/index.ts';
 import type { Badplats } from '../bad/model.ts';
 import type { Tools } from '../origo/tools.ts';
+import type { ParkPlacement } from '../park/layerCore.ts';
 
 export interface ToolsController {
   isActive(): boolean;
   setSites(sites: ReadonlyArray<{ site: Badplats; xy: number[] }>): void;
-  setSelected(id: string | null): void;
-  setHover(id: string | null): void;
+  setParks(parks: readonly ParkPlacement[]): void;
+  setSelected(selection: Selection | null): void;
+  setHover(selection: Selection | null): void;
   /** Zoomar den karta som är aktiv. `bottomInset` gäller bara vår egen karta (bottom sheet). */
   zoomTo(xy: number[], zoom: number, bottomInset?: number): void;
-  onMapSelect(cb: (id: string | null) => void): void;
-  onMapHover(cb: (id: string | null) => void): void;
+  /** Passar in en utbredning (EPSG:3006) i den karta som är aktiv. */
+  fitTo(extent: number[], bottomInset?: number): void;
+  onMapSelect(cb: (selection: Selection | null) => void): void;
+  onMapHover(cb: (selection: Selection | null) => void): void;
   /** Anropas varje gång verktygen blivit klara att ta emot data. */
   onReady(cb: (tools: Tools) => void): void;
+  /** Kartytan har bytt storlek (panelen öppnad/stängd) — den aktiva kartan mäter om sig. */
+  refresh(): void;
 }
 
 export interface ToolsOptions {
@@ -42,8 +49,8 @@ export function createToolsController(opts: ToolsOptions): ToolsController {
   let tools: Tools | null = null;
   let active = false;
   let loading = false;
-  const selectListeners: Array<(id: string | null) => void> = [];
-  const hoverListeners: Array<(id: string | null) => void> = [];
+  const selectListeners: Array<(selection: Selection | null) => void> = [];
+  const hoverListeners: Array<(selection: Selection | null) => void> = [];
   const readyListeners: Array<(tools: Tools) => void> = [];
 
   function say(message: string | null): void {
@@ -107,11 +114,11 @@ export function createToolsController(opts: ToolsOptions): ToolsController {
         statusHost: status?.parentElement ?? document.body,
         onBasemapFailure: opts.onBasemapFailure,
       });
-      tools.onSelect((id) => {
-        for (const cb of selectListeners) cb(id);
+      tools.onSelect((selection) => {
+        for (const cb of selectListeners) cb(selection);
       });
-      tools.onHover((id) => {
-        for (const cb of hoverListeners) cb(id);
+      tools.onHover((selection) => {
+        for (const cb of hoverListeners) cb(selection);
       });
       say(null);
       for (const cb of readyListeners) cb(tools);
@@ -171,15 +178,22 @@ export function createToolsController(opts: ToolsOptions): ToolsController {
     setSites(sites) {
       tools?.setSites(sites);
     },
-    setSelected(id) {
-      tools?.setSelected(id);
+    setParks(parks) {
+      tools?.setParks(parks);
     },
-    setHover(id) {
-      tools?.setHover(id);
+    setSelected(selection) {
+      tools?.setSelected(selection);
+    },
+    setHover(selection) {
+      tools?.setHover(selection);
     },
     zoomTo(xy, zoom, bottomInset = 0) {
       if (active && tools) tools.zoomTo(xy, zoom);
       else ownMap.zoomTo(xy, zoom, bottomInset);
+    },
+    fitTo(extent, bottomInset = 0) {
+      if (active && tools) tools.fitTo(extent);
+      else ownMap.fitTo(extent, bottomInset);
     },
     onMapSelect(cb) {
       selectListeners.push(cb);
@@ -190,6 +204,14 @@ export function createToolsController(opts: ToolsOptions): ToolsController {
     onReady(cb) {
       readyListeners.push(cb);
       if (tools) cb(tools);
+    },
+    refresh() {
+      // Synkront, inte i nästa bildruta: updateSize() läser elementets storlek och tvingar
+      // därmed fram layouten direkt. Det spelar roll när ett val på kartan öppnar panelen och
+      // genast passar in en park — med en fördröjd mätning räknade fitTo med kartans gamla,
+      // bredare yta, och parken hamnade delvis bakom panelen.
+      if (active && tools) tools.refresh();
+      else ownMap.map.updateSize();
     },
   };
 }

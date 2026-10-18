@@ -31,10 +31,11 @@ const t = {
   topoAbstract:
     '<p><b>Källa:</b> Topografisk webbkarta Nedladdning, raster — © Lantmäteriet, CC BY 4.0. ' +
     'Informationen har bearbetats: utsnitt över Norrköpings kommun, ompaketerad till PMTiles.</p>' +
-    '<p><b>Referenssystem:</b> SWEREF 99 TM (EPSG:3006). <b>Aktualitet:</b> Lantmäteriets fil 2026-06-22, utsnitt 2026-09-19.</p>',
+    // Utsnittets datum kommer ur manifestet vid bygget — texten kan inte bli inaktuell (JK-01).
+    `<p><b>Referenssystem:</b> SWEREF 99 TM (EPSG:3006), 0,5 m/px. <b>Aktualitet:</b> Lantmäteriets fil 2026-06-22, utsnitt ${__TOPO_FACTS__.date}.</p>`,
   boundaryTitle: 'Kommungräns',
   boundaryAbstract:
-    '<p><b>Källa:</b> Kommun, län och rike — © Lantmäteriet, CC BY 4.0, hämtad via STAC-API:et 2026-09-23. ' +
+    `<p><b>Källa:</b> Kommun, län och rike — © Lantmäteriet, CC BY 4.0, hämtad via STAC-API:et ${__KOMMUN_RETRIEVED__}. ` +
     'Kommunkod 0581, administrativ gräns i SWEREF 99 TM.</p>',
   ortoTitle60: 'Flygbild 1960',
   ortoTitle75: 'Flygbild 1975',
@@ -49,14 +50,16 @@ const t = {
   aboutContent:
     '<p>Verktygsläget är byggt med <a href="https://github.com/origo-map/origo" target="_blank" rel="noopener">Origo</a> ' +
     `(version ${ORIGO_VERSION}, BSD 2-clause) — det öppna kartramverk som svenska kommuner använder — ovanpå OpenLayers.</p>` +
-    '<p>Kartan visas och mäts i <b>SWEREF 99 TM (EPSG:3006)</b>. Längd och area beräknas geodetiskt, aldrig planärt i Web Mercator. ' +
+    '<p>Kartan visas och mäts i <b>SWEREF 99 TM (EPSG:3006)</b>. Längd och area räknas planärt i SWEREF 99 TM av ' +
+    'sajtens egen, testade kod — 1 000 m mäts som 999,66 m — och aldrig i Web Mercator. ' +
     'Koordinater läses av i <b>SWEREF 99 TM</b> — sajtens enda referenssystem.</p>' +
     '<p>Ritade objekt exporteras som GeoJSON. Filformatet kräver WGS 84 (RFC 7946), så exportfilen bär de koordinaterna — allt du ser i kartan är SWEREF 99 TM. Filer du släpper på kartan läses enbart lokalt i webbläsaren och laddas aldrig upp.</p>' +
-    '<p><b>Höjd:</b> markhöjd och höjdprofil hämtas från Lantmäteriets <i>Markhöjd Direkt</i> i RH 2000, ' +
-    'via sajtens egen proxy. Profilen mäts längs den ritade linjen med jämnt fördelade punkter.</p>' +
-    '<p><b>Datakällor:</b> Topografisk webbkarta Nedladdning, raster och Ortofoto historiska Visning © Lantmäteriet ' +
-    '(CC BY 4.0, bearbetad). Kommungräns ur Kommun, län och rike © Lantmäteriet. Ortnamn © Lantmäteriet. ' +
-    'Markhöjd Direkt © Lantmäteriet.</p>' +
+    '<p><b>Höjd:</b> slå på Höjd och klicka i kartan — varje klick ger markhöjden i just den punkten, i RH 2000, ' +
+    'från Lantmäteriets <i>Markhöjd Direkt</i> via sajtens egen proxy. Bara punkter innanför kommungränsen.</p>' +
+    '<p><b>Datakällor:</b> Topografisk webbkarta Nedladdning, raster © Lantmäteriet (CC BY 4.0, bearbetad). ' +
+    'Ortofoto historiska Visning © Lantmäteriet (CC0). Kommungräns ur Kommun, län och rike, Ortnamn och ' +
+    'Markhöjd Direkt © Lantmäteriet (CC BY 4.0). Parker © OpenStreetMap-bidragsgivare (ODbL), beskrivningar ur ' +
+    'Wikipedia (CC BY-SA 4.0).</p>' +
     '<p><i>Ett oberoende projekt av Aren Mardian. Inte en officiell tjänst från Norrköpings kommun.</i></p>',
   positionTitle: 'SWEREF 99 TM',
   backLink: 'Till Norrköpingskartan',
